@@ -33,7 +33,7 @@ import AffiliateSection from '../components/AffiliateSection.astro';
       <div>
         <h2 class="text-2xl font-bold tracking-tight text-slate-900">Stamp Duty for First-Time Buyers</h2>
         <p class="mt-4 text-base leading-7 text-slate-600">
-          First-time buyers in England and Northern Ireland benefit from an enhanced nil-rate band of £425,000, meaning you pay no stamp duty on the first £425,000 of a property purchase. Between £425,001 and £625,000 you pay 5%, and above £625,000 the standard rates apply. This relief can save first-time buyers thousands of pounds compared to existing homeowners. In Scotland, first-time buyers get a higher nil-rate band of £175,000 under LBTT. Wales does not currently offer a first-time buyer relief — all buyers pay the same LTT rates. To qualify as a first-time buyer, you (and anyone else you are buying with) must never have owned a residential property anywhere in the world.
+          First-time buyers in England and Northern Ireland benefit from an enhanced nil-rate band of £300,000, meaning you pay no stamp duty on the first £300,000 of a property purchase. Between £300,001 and £500,000 you pay 5%. Relief is not available at all above £500,000, so on a purchase above that price the standard rates apply in full. This relief can save first-time buyers thousands of pounds compared to existing homeowners. In Scotland, first-time buyers get a higher nil-rate band of £175,000 under LBTT. Wales does not currently offer a first-time buyer relief — all buyers pay the same LTT rates. To qualify as a first-time buyer, you (and anyone else you are buying with) must never have owned a residential property anywhere in the world.
         </p>
       </div>
 
@@ -51,24 +51,29 @@ import AffiliateSection from '../components/AffiliateSection.astro';
             </thead>
             <tbody>
               <tr class="border-b border-slate-100">
-                <td class="px-4 py-3 font-medium text-slate-900">Up to £250,000</td>
+                <td class="px-4 py-3 font-medium text-slate-900">Up to £125,000</td>
                 <td class="px-4 py-3 text-emerald-700 font-semibold">0%</td>
                 <td class="px-4 py-3 text-emerald-700 font-semibold">0%</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="px-4 py-3 font-medium text-slate-900">£250,001 – £425,000</td>
+                <td class="px-4 py-3 font-medium text-slate-900">£125,001 – £250,000</td>
+                <td class="px-4 py-3 font-semibold text-slate-900">2%</td>
+                <td class="px-4 py-3 text-emerald-700 font-semibold">0%</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="px-4 py-3 font-medium text-slate-900">£250,001 – £300,000</td>
                 <td class="px-4 py-3 font-semibold text-slate-900">5%</td>
                 <td class="px-4 py-3 text-emerald-700 font-semibold">0%</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="px-4 py-3 font-medium text-slate-900">£425,001 – £625,000</td>
+                <td class="px-4 py-3 font-medium text-slate-900">£300,001 – £500,000</td>
                 <td class="px-4 py-3 font-semibold text-slate-900">5%</td>
                 <td class="px-4 py-3 font-semibold text-slate-900">5%</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="px-4 py-3 font-medium text-slate-900">£625,001 – £925,000</td>
-                <td class="px-4 py-3 font-semibold text-slate-900">10%</td>
-                <td class="px-4 py-3 font-semibold text-slate-900">10%</td>
+                <td class="px-4 py-3 font-medium text-slate-900">£500,001 – £925,000</td>
+                <td class="px-4 py-3 font-semibold text-slate-900">5%</td>
+                <td class="px-4 py-3 font-semibold text-slate-900">5%</td>
               </tr>
               <tr class="border-b border-slate-100">
                 <td class="px-4 py-3 font-medium text-slate-900">£925,001 – £1,500,000</td>
@@ -93,22 +98,22 @@ import AffiliateSection from '../components/AffiliateSection.astro';
       <div class="mt-6 space-y-4">
         <Accordion title="How much is stamp duty on a house in 2026/27?">
           <p>
-            In England &amp; Northern Ireland you pay no stamp duty on the first £250,000 (up to £425,000 for first-time buyers), then 5% up to £925,000, 10% up to £1.5m and 12% above that. Wales (LTT) and Scotland (LBTT) use their own bands — select the right location above to see the exact figures.
+            In England &amp; Northern Ireland you pay no stamp duty on the first £125,000, then 2% up to £250,000, 5% up to £925,000, 10% up to £1.5m and 12% above that. First-time buyers pay nothing on the first £300,000 and 5% up to £500,000. Wales (LTT) and Scotland (LBTT) use their own bands — select the right location above to see the exact figures.
           </p>
         </Accordion>
         <Accordion title="Do first-time buyers pay stamp duty?">
           <p>
-            In England &amp; Northern Ireland, first-time buyers pay no stamp duty on properties up to £425,000 and a reduced rate up to £625,000. In Scotland the LBTT zero band is raised to £175,000 for first-time buyers. Wales does not offer a first-time buyer relief.
+            In England &amp; Northern Ireland, first-time buyers pay no stamp duty on properties up to £300,000 and 5% up to £500,000 (no relief above £500,000). In Scotland the LBTT zero band is raised to £175,000 for first-time buyers. Wales does not offer a first-time buyer relief.
           </p>
         </Accordion>
         <Accordion title="How does Scottish stamp duty (LBTT) differ from England?">
           <p>
-            Scotland's Land and Buildings Transaction Tax (LBTT) starts at 0% up to £145,000 (or £175,000 for first-time buyers), then 2%, 5%, 10% and 12% on higher bands. Buying an additional residential property in Scotland also triggers a 6% Additional Dwelling Supplement.
+            Scotland's Land and Buildings Transaction Tax (LBTT) starts at 0% up to £145,000 (or £175,000 for first-time buyers), then 2%, 5%, 10% and 12% on higher bands. Buying an additional residential property in Scotland also triggers an 8% Additional Dwelling Supplement.
           </p>
         </Accordion>
         <Accordion title="Do buy-to-let buyers pay a surcharge?">
           <p>
-            Yes. Buying a second home or buy-to-let property in England &amp; Northern Ireland adds 3% to every band, and in Scotland a 6% Additional Dwelling Supplement applies. Non-UK residents buying in England &amp; Northern Ireland pay an extra 2% surcharge.
+            Yes. Buying a second home or buy-to-let property in England &amp; Northern Ireland adds 5 percentage points to every band (0% becomes 5%, 2% becomes 7%, and so on), and in Scotland an 8% Additional Dwelling Supplement applies. Non-UK residents buying in England &amp; Northern Ireland pay rates 2 percentage points higher than standard.
           </p>
         </Accordion>
       </div>
@@ -187,7 +192,7 @@ import AffiliateSection from '../components/AffiliateSection.astro';
         name: 'How much is stamp duty on a house in 2026/27?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'In England & Northern Ireland stamp duty is 0% up to £250,000 (up to £425,000 for first-time buyers), then 5%, 10% and 12% on higher bands. Wales and Scotland use their own land transaction taxes.',
+          text: 'In England & Northern Ireland stamp duty is 0% up to £125,000, then 2% up to £250,000, 5% up to £925,000, 10% up to £1.5m and 12% above that. Wales and Scotland use their own land transaction taxes.',
         },
       },
       {
@@ -195,7 +200,7 @@ import AffiliateSection from '../components/AffiliateSection.astro';
         name: 'Do first-time buyers pay stamp duty?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'First-time buyers in England & Northern Ireland pay no stamp duty up to £425,000, and in Scotland the LBTT zero band is raised to £175,000. Wales does not offer first-time buyer relief.',
+          text: 'First-time buyers in England & Northern Ireland pay no stamp duty up to £300,000 and 5% up to £500,000, and in Scotland the LBTT zero band is raised to £175,000. Wales does not offer first-time buyer relief.',
         },
       },
       {
@@ -203,7 +208,7 @@ import AffiliateSection from '../components/AffiliateSection.astro';
         name: 'How does Scottish stamp duty (LBTT) differ from England?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Scotland uses LBTT with bands starting at 0% up to £145,000 (or £175,000 for first-time buyers), plus a 6% Additional Dwelling Supplement for additional homes.',
+          text: 'Scotland uses LBTT with bands starting at 0% up to £145,000 (or £175,000 for first-time buyers), plus an 8% Additional Dwelling Supplement for additional homes.',
         },
       },
       {
@@ -211,7 +216,7 @@ import AffiliateSection from '../components/AffiliateSection.astro';
         name: 'Do buy-to-let buyers pay a surcharge?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Buying a second home or buy-to-let property in England & Northern Ireland adds 3% to every band, and in Scotland a 6% Additional Dwelling Supplement applies.',
+          text: 'Buying a second home or buy-to-let property in England & Northern Ireland adds 5 percentage points to every band, and in Scotland an 8% Additional Dwelling Supplement applies.',
         },
       },
     ],

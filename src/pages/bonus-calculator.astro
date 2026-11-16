@@ -306,9 +306,11 @@ const initialOffset = CIRCUMFERENCE - (initialPct / 100) * CIRCUMFERENCE;
       }
 
       function incomeTaxBands(taxableIncome: number): number {
+        // 2026/27 bands on income AFTER allowances: 20% to £37,700, 40% to
+        // £125,140, 45% above. (Gross equivalent of the 45% edge: £125,140.)
         if (taxableIncome <= 0) return 0;
-        const band1 = Math.min(taxableIncome, 50270) * 0.2;
-        const band2 = Math.max(Math.min(taxableIncome, 125140) - 50270, 0) * 0.4;
+        const band1 = Math.min(taxableIncome, 37700) * 0.2;
+        const band2 = Math.max(Math.min(taxableIncome, 125140) - 37700, 0) * 0.4;
         const band3 = Math.max(taxableIncome - 125140, 0) * 0.45;
         return band1 + band2 + band3;
       }

@@ -56,6 +56,8 @@ const breakdownRows = [
   { label: 'Take-Home Pay', yearly: calculation.annualTakeHome, monthly: calculation.monthlyTakeHome, weekly: calculation.weeklyTakeHome, bold: true, emerald: true },
 ];
 
+// Band labels use gross income thresholds, which is what readers see:
+// £12,570 Personal Allowance, 20% to £50,270, 40% to £125,140, 45% above.
 const crossesHigherRate = amount > 50270;
 const taxBand = amount > 125140 ? '45% additional' : amount > 50270 ? '40% higher' : amount > 12570 ? '20% basic' : '';
 const avgUkSalary = 35000;

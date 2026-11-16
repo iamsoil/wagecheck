@@ -6,12 +6,12 @@ import Accordion from '../components/Accordion.astro';
 import { calculateTakeHomePay } from '../lib/calculations';
 
 const scottishBands = [
-  { name: 'Starter', rate: '19%', lower: '£12,571', upper: '£15,000' },
-  { name: 'Basic', rate: '20%', lower: '£15,001', upper: '£31,092' },
-  { name: 'Intermediate', rate: '21%', lower: '£31,093', upper: '£50,270' },
-  { name: 'Higher', rate: '42%', lower: '£50,271', upper: '£125,140' },
-  { name: 'Advanced', rate: '45%', lower: '£125,141', upper: '£150,000' },
-  { name: 'Top', rate: '48%', lower: '£150,001', upper: '∞' },
+  { name: 'Starter', rate: '19%', lower: '£12,571', upper: '£16,537' },
+  { name: 'Basic', rate: '20%', lower: '£16,538', upper: '£29,526' },
+  { name: 'Intermediate', rate: '21%', lower: '£29,527', upper: '£43,662' },
+  { name: 'Higher', rate: '42%', lower: '£43,663', upper: '£75,000' },
+  { name: 'Advanced', rate: '45%', lower: '£75,001', upper: '£125,140' },
+  { name: 'Top', rate: '48%', lower: 'Over £125,140', upper: '∞' },
 ];
 
 const exampleAmount = 35000;

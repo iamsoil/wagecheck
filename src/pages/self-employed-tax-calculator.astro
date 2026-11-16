@@ -12,7 +12,7 @@ const defaultProfit = 40000;
 const defaultExpenses = 0;
 
 const PA = 12570;
-const CLASS2_WEEKLY = 3.70;
+const CLASS2_WEEKLY = 3.65;
 const CLASS2_ANNUAL = CLASS2_WEEKLY * 52;
 
 function calc(profit: number, expenses: number) {
@@ -28,9 +28,11 @@ function calc(profit: number, expenses: number) {
 
   let incomeTax = 0;
   if (ti > 0) {
-    const band1 = Math.min(ti, 50270 - PA);
-    const band2 = Math.max(Math.min(ti, 125140 - PA) - (50270 - PA), 0);
-    const band3 = Math.max(ti - (125140 - PA), 0);
+    // 2026/27 bands on income AFTER allowances (ti already nets off the
+    // allowance): 20% up to £37,700, 40% to £125,140, 45% above.
+    const band1 = Math.min(ti, 37700);
+    const band2 = Math.max(Math.min(ti, 125140) - 37700, 0);
+    const band3 = Math.max(ti - 125140, 0);
     incomeTax = band1 * 0.2 + band2 * 0.4 + band3 * 0.45;
   }
 
@@ -146,7 +148,7 @@ const d = calc(defaultProfit, defaultExpenses);
             <p data-formula-profit>Taxable profit: £{defaultProfit.toLocaleString('en-GB')} − £{defaultExpenses.toLocaleString('en-GB')} = <strong>{`£${Math.round(d.taxableProfit).toLocaleString('en-GB')}`}</strong></p>
             <p data-formula-pa>Personal allowance (reduces above £100k): <strong>{`£${Math.round(d.personalAllowance).toLocaleString('en-GB')}`}</strong></p>
             <p data-formula-tax>Income tax (20% / 40% / 45% bands): <strong>{`£${Math.round(d.incomeTax).toLocaleString('en-GB')}`}</strong></p>
-            <p data-formula-class2>Class 2 NICs (£3.70/week × 52): <strong>{`£${Math.round(d.class2).toLocaleString('en-GB')}`}</strong></p>
+            <p data-formula-class2>Class 2 NICs (£3.65/week × 52): <strong>{`£${Math.round(d.class2).toLocaleString('en-GB')}`}</strong></p>
             <p data-formula-class4>Class 4 NICs (6% on £12,570–£50,270, 2% above): <strong>{`£${Math.round(d.class4NIC).toLocaleString('en-GB')}`}</strong></p>
             <p data-formula-total>Total: {`£${Math.round(d.incomeTax).toLocaleString('en-GB')}`} + £{Math.round(d.class2).toLocaleString('en-GB')} + {`£${Math.round(d.class4NIC).toLocaleString('en-GB')}`} = <strong class="text-emerald-700">{`£${Math.round(d.totalTax).toLocaleString('en-GB')}`}</strong></p>
           </div>
@@ -164,7 +166,7 @@ const d = calc(defaultProfit, defaultExpenses);
         </p>
         <ul class="list-disc pl-5 space-y-2">
           <li><strong>Income tax</strong> — the same 20% / 40% / 45% bands as employed workers, applied to profits after the £12,570 personal allowance.</li>
-          <li><strong>Class 2 National Insurance</strong> — a flat £3.70 per week (£192.40/year) that counts towards your State Pension and contributory benefits.</li>
+          <li><strong>Class 2 National Insurance</strong> — a flat £3.65 per week (£189.80/year) that counts towards your State Pension and contributory benefits.</li>
           <li><strong>Class 4 National Insurance</strong> — 6% on profits between £12,570 and £50,270, then 2% above £50,270. No NI on profits below £12,570.</li>
         </ul>
 
@@ -253,7 +255,7 @@ const d = calc(defaultProfit, defaultExpenses);
         </Accordion>
         <Accordion title="What is the difference between Class 2 and Class 4 NICs?">
           <p>
-            <strong>Class 2 NICs</strong> are a flat weekly rate (£3.70 in 2026/27) that you pay to build up State Pension and contributory benefit entitlement. <strong>Class 4 NICs</strong> are a percentage of your profits — 6% on profits between £12,570 and £50,270, then 2% above that. Class 2 is a fixed cost; Class 4 scales with your earnings.
+            <strong>Class 2 NICs</strong> are a flat weekly rate (£3.65 in 2026/27) that you pay to build up State Pension and contributory benefit entitlement. <strong>Class 4 NICs</strong> are a percentage of your profits — 6% on profits between £12,570 and £50,270, then 2% above that. Class 2 is a fixed cost; Class 4 scales with your earnings.
           </p>
         </Accordion>
         <Accordion title="Do I pay tax on my first year self-employed?">
@@ -372,7 +374,7 @@ const d = calc(defaultProfit, defaultExpenses);
         "name": "What is the difference between Class 2 and Class 4 NICs?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Class 2 NICs are a flat weekly rate (£3.70 in 2026/27) for State Pension and benefits. Class 4 NICs are a percentage of profits — 6% on profits between £12,570 and £50,270, then 2% above."
+          "text": "Class 2 NICs are a flat weekly rate (£3.65 in 2026/27) for State Pension and benefits. Class 4 NICs are a percentage of profits — 6% on profits between £12,570 and £50,270, then 2% above."
         }
       },
       {
@@ -403,7 +405,7 @@ const d = calc(defaultProfit, defaultExpenses);
   })} />
 
   <script>
-    const CLASS2_ANNUAL = 192.40;
+    const CLASS2_ANNUAL = 189.80;
     const PA = 12570;
 
     document.querySelectorAll<HTMLElement>('[data-self-employed-calculator]').forEach((root) => {
@@ -424,9 +426,11 @@ const d = calc(defaultProfit, defaultExpenses);
 
         let incomeTax = 0;
         if (ti > 0) {
-          const band1 = Math.min(ti, 50270 - PA);
-          const band2 = Math.max(Math.min(ti, 125140 - PA) - (50270 - PA), 0);
-          const band3 = Math.max(ti - (125140 - PA), 0);
+          // 2026/27 bands on income AFTER allowances (ti already nets off the
+          // allowance): 20% up to £37,700, 40% to £125,140, 45% above.
+          const band1 = Math.min(ti, 37700);
+          const band2 = Math.max(Math.min(ti, 125140) - 37700, 0);
+          const band3 = Math.max(ti - 125140, 0);
           incomeTax = band1 * 0.2 + band2 * 0.4 + band3 * 0.45;
         }
 
@@ -456,7 +460,7 @@ const d = calc(defaultProfit, defaultExpenses);
         setEl('[data-formula-profit]', `Taxable profit: ${f(profit)} − ${f(expenses)} = <strong>${f(taxableProfit)}</strong>`);
         setEl('[data-formula-pa]', `Personal allowance (reduces above £100k): <strong>${f(personalAllowance)}</strong>`);
         setEl('[data-formula-tax]', `Income tax (20% / 40% / 45% bands): <strong>${f(incomeTax)}</strong>`);
-        setEl('[data-formula-class2]', `Class 2 NICs (£3.70/week × 52): <strong>${f(CLASS2_ANNUAL)}</strong>`);
+        setEl('[data-formula-class2]', `Class 2 NICs (£3.65/week × 52): <strong>${f(CLASS2_ANNUAL)}</strong>`);
         setEl('[data-formula-class4]', `Class 4 NICs (6% on £12,570–£50,270, 2% above): <strong>${f(class4NIC)}</strong>`);
         setEl('[data-formula-total]', `Total: ${f(incomeTax)} + ${f(CLASS2_ANNUAL)} + ${f(class4NIC)} = <strong class="text-emerald-700">${f(totalTax)}</strong>`);
       }
