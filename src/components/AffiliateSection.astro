@@ -57,7 +57,11 @@ const sourcePage = new URL(currentPath, Astro.site ?? 'https://www.wagecheck.co.
         const href = isExternal
           ? awinLink(card.href, `${slug}-${category}`, sourcePage)
           : card.href;
-        const rel = isExternal ? (card.rel ?? 'noopener sponsored') : card.rel;
+        const rel = isExternal
+          ? (card.rel ?? 'noopener sponsored')
+          : // An internal link is never a sponsored placement, so strip
+            // "sponsored" from rel whatever the page passed in.
+            (card.rel ?? 'noopener').replace(/\bsponsored\b/g, '').trim();
         return (
         <a
           href={href}
@@ -90,7 +94,7 @@ const sourcePage = new URL(currentPath, Astro.site ?? 'https://www.wagecheck.co.
 
     {cards.some(card => card.sponsored) && (
       <p class="mt-4 text-xs leading-5 text-slate-500">
-        Some links below are <span class="font-medium">sponsored</span> — wagecheck may earn a commission if you take out a product through them, at no extra cost to you. This helps keep the calculators free.
+        Links marked <span class="font-medium">Sponsored</span> are affiliate links — wagecheck may earn a commission if you take out a product through them, at no extra cost to you. This is how we keep the calculators free.
       </p>
     )}
   </div>
@@ -98,12 +102,25 @@ const sourcePage = new URL(currentPath, Astro.site ?? 'https://www.wagecheck.co.
 
 <script is:inline>
   (function() {
+    // Affiliate click tracking respects the "Affiliate links" cookie preference.
+    function affiliateTrackingAllowed() {
+      try {
+        var prefs = JSON.parse(localStorage.getItem('cookieConsent'));
+        // No stored preference means the banner has not been answered yet;
+        // treat it as allowed so the event is not lost on first click.
+        return !prefs || prefs.advertising !== false;
+      } catch (e) {
+        return true;
+      }
+    }
+
     document.addEventListener('click', function(e) {
       var el = e.target.closest('a[data-affiliate-category]');
       if (!el) return;
       // Only outbound affiliate links count. Internal cross-links to our own
       // calculators are not affiliate clicks.
       if (el.getAttribute('data-affiliate-external') !== 'true') return;
+      if (!affiliateTrackingAllowed()) return;
       var cat = el.getAttribute('data-affiliate-category') || 'affiliate';
       var heading = el.getAttribute('data-affiliate-heading') || '';
       var clickref = el.getAttribute('data-affiliate-clickref') || '';
