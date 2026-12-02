@@ -13,7 +13,13 @@
 export const AWIN_PUBLISHER_ID = '3108092';
 
 /**
- * Awin advertiser IDs (awinmid) we are approved for.
+ * Awin advertiser IDs (awinmid) we have applied for.
+ *
+ * IMPORTANT: as of 2 December 2026 these were all still PENDING approval, not
+ * joined. A pending programme tracks clicks but earns nothing until the
+ * advertiser approves. Verify current status with:
+ *   python ~/.hermes/skills/productivity/awin-affiliate-links/scripts/awin_api.py \
+ *     programmes --relationship joined
  *
  * Fidelity runs separate programmes for ISA and SIPP, so routing has to be
  * path-aware — a SIPP link sent to the ISA programme would be attributed to
