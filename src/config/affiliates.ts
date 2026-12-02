@@ -1,0 +1,112 @@
+/**
+ * Awin affiliate configuration for wagecheck.co.uk.
+ *
+ * Every outbound affiliate link MUST go through awin1.com/cread.php, otherwise
+ * Awin has no way to attribute the click and the commission is never paid.
+ * A bare link to the advertiser's site earns nothing.
+ *
+ * Publisher ID: 3108092 (registered on the personal Gmail address, not
+ * hello@wagecheck.co.uk — that address is not set up yet).
+ */
+
+/** Awin publisher ID for wagecheck.co.uk. */
+export const AWIN_PUBLISHER_ID = '3108092';
+
+/** Awin advertiser IDs (awinmid) we are approved for. */
+export const AWIN_ADVERTISERS = {
+  /** MoneySuperMarket — savings, ISAs, credit cards, mortgages, pensions. */
+  moneysupermarket: '61791',
+  /** Fidelity ISA. */
+  fidelityIsa: '9992',
+  /** Fidelity SIPP. */
+  fidelitySipp: '9993',
+} as const;
+
+export type AwinAdvertiserId = keyof typeof AWIN_ADVERTISERS;
+
+/**
+ * Host -> advertiser programme. A URL whose host is not listed here is treated
+ * as a plain outbound link and is passed through untracked.
+ */
+const HOST_TO_ADVERTISER: Record<string, AwinAdvertiserId> = {
+  'www.moneysupermarket.com': 'moneysupermarket',
+  'moneysupermarket.com': 'moneysupermarket',
+  'www.fidelity.co.uk': 'fidelityIsa',
+  'fidelity.co.uk': 'fidelityIsa',
+};
+
+/**
+ * Awin ClickRef rules: max 50 characters, lowercase, and none of
+ * `# + " ; & | '`. Anything else gets stripped.
+ */
+function sanitizeClickRef(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9._~-]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 50);
+}
+
+/** Turn a page path into a short, stable slug for use inside a ClickRef. */
+export function pageSlug(pathname: string): string {
+  return (
+    pathname
+      .replace(/^\/+|\/+$/g, '')
+      .replace(/\/+/g, '-')
+      .replace(/[^a-zA-Z0-9._~-]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase() || 'home'
+  );
+}
+
+/**
+ * Build an Awin tracking deep link.
+ *
+ * @param destination  The advertiser URL to land on (deep-linked to the exact
+ *                      product page where the advertiser allows it).
+ * @param clickRef     Where the click came from, e.g. `salary-calculator-savings`.
+ *                      Surfaced in Awin's Click Reference report so we can see
+ *                      which page drives commission.
+ * @param sourcePage   Full URL of the referring wagecheck page. Awin stores this
+ *                      in the `publisher_url` column of the transaction report.
+ */
+export function awinLink(
+  destination: string,
+  clickRef: string,
+  sourcePage?: string,
+): string {
+  const advertiser = advertiserForUrl(destination);
+  if (!advertiser) return destination;
+
+  const awinmid = AWIN_ADVERTISERS[advertiser];
+  const params = new URLSearchParams({
+    awinmid,
+    awinaffid: AWIN_PUBLISHER_ID,
+    clickref: sanitizeClickRef(clickRef),
+    ued: destination,
+  });
+
+  if (sourcePage) {
+    params.set('extr', sourcePage);
+  }
+
+  return `https://www.awin1.com/cread.php?${params.toString()}`;
+}
+
+/**
+ * Which Awin programme (if any) owns this destination URL.
+ * Returns null for links we should not wrap (internal links, non-Awin hosts).
+ */
+export function advertiserForUrl(
+  destination: string,
+): AwinAdvertiserId | null {
+  try {
+    const url = new URL(destination);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    return HOST_TO_ADVERTISER[url.hostname.toLowerCase()] ?? null;
+  } catch {
+    return null;
+  }
+}
