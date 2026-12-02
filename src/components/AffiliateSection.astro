@@ -21,7 +21,8 @@ function deriveCategory(href: string): string {
     const path = url.pathname;
     if (path.includes('/savings/')) return 'savings';
     if (path.includes('/credit-cards/')) return 'credit-cards';
-    if (path.includes('/isas/') || path.includes('/isa/')) return 'isas';
+    if (path.includes('/isas/') || path.includes('/isa')) return 'isas';
+    if (path.includes('/sipp')) return 'sipp';
     if (path.includes('/mortgages/')) return 'mortgages';
     if (path.includes('/accounting/')) return 'accounting';
     if (path.includes('/business-bank-accounts/')) return 'business-banking';
@@ -48,7 +49,14 @@ const sourcePage = new URL(currentPath, Astro.site ?? 'https://www.wagecheck.co.
   <h2 class="text-xl font-bold tracking-tight text-slate-900">{title}</h2>
   {description && <p class="mt-2 text-sm text-slate-600">{description}</p>}
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class:list={[
+      'mt-6 grid gap-4 sm:grid-cols-2',
+      // Match the column count to the card count so the last row is never
+      // left with an orphan card.
+      cards.length === 2 && 'lg:grid-cols-2',
+      cards.length === 4 && 'lg:grid-cols-2 xl:grid-cols-4',
+      cards.length !== 2 && cards.length !== 4 && 'lg:grid-cols-3',
+    ]}>
       {cards.map((card) => {
         const category = deriveCategory(card.href);
         const isExternal = /^https?:\/\//.test(card.href);

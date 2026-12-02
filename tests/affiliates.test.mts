@@ -68,6 +68,46 @@ test('Fidelity maps to the ISA programme', () => {
   assert.ok(link.includes('awinmid=9992'), link);
 });
 
+test('Fidelity SIPP routes to the SIPP programme, not the ISA one', () => {
+  // Fidelity runs two separate programmes. A SIPP link sent to the ISA
+  // programme would be attributed to the wrong advertiser and not paid.
+  assert.equal(
+    advertiserForUrl('https://www.fidelity.co.uk/sipp'),
+    'fidelitySipp',
+  );
+  assert.equal(
+    advertiserForUrl('https://www.fidelity.co.uk/pensions'),
+    'fidelitySipp',
+  );
+  const link = awinLink('https://www.fidelity.co.uk/sipp', 'self-employed-sipp');
+  assert.ok(link.includes('awinmid=9993'), link);
+  assert.ok(!link.includes('awinmid=9992'), link);
+});
+
+test('MoneySuperMarket paths are not captured by Fidelity path rules', () => {
+  // Regression: the Fidelity path rules must be host-scoped. MoneySuperMarket
+  // has its own /isas/ and /pensions/ pages, and misrouting those to the
+  // Fidelity programmes would pay commission to the wrong advertiser.
+  assert.equal(
+    advertiserForUrl('https://www.moneysupermarket.com/isas/'),
+    'moneysupermarket',
+  );
+  assert.equal(
+    advertiserForUrl('https://www.moneysupermarket.com/pensions/'),
+    'moneysupermarket',
+  );
+  assert.equal(
+    advertiserForUrl('https://www.moneysupermarket.com/savings/lifetime-isas/'),
+    'moneysupermarket',
+  );
+  const isas = awinLink(
+    'https://www.moneysupermarket.com/isas/',
+    'salary-calculator-isas',
+  );
+  assert.ok(isas.includes('awinmid=61791'), isas);
+  assert.ok(!isas.includes('awinmid=9992'), isas);
+});
+
 test('pageSlug produces a clean clickref-safe slug', () => {
   assert.equal(pageSlug('/salary-calculator/'), 'salary-calculator');
   assert.equal(pageSlug('/'), 'home');

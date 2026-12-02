@@ -12,7 +12,13 @@
 /** Awin publisher ID for wagecheck.co.uk. */
 export const AWIN_PUBLISHER_ID = '3108092';
 
-/** Awin advertiser IDs (awinmid) we are approved for. */
+/**
+ * Awin advertiser IDs (awinmid) we are approved for.
+ *
+ * Fidelity runs separate programmes for ISA and SIPP, so routing has to be
+ * path-aware — a SIPP link sent to the ISA programme would be attributed to
+ * the wrong advertiser and not paid.
+ */
 export const AWIN_ADVERTISERS = {
   /** MoneySuperMarket — savings, ISAs, credit cards, mortgages, pensions. */
   moneysupermarket: '61791',
@@ -34,6 +40,24 @@ const HOST_TO_ADVERTISER: Record<string, AwinAdvertiserId> = {
   'www.fidelity.co.uk': 'fidelityIsa',
   'fidelity.co.uk': 'fidelityIsa',
 };
+
+/**
+ * Path overrides for hosts that run more than one programme. Checked before
+ * the host default.
+ *
+ * These MUST be scoped to a host. An unscoped path rule would also catch
+ * MoneySuperMarket's own /isas/ and /pensions/ paths and misattribute them
+ * to the Fidelity programmes, which is money paid to the wrong advertiser.
+ */
+const PATH_TO_ADVERTISER: {
+  host: string;
+  match: RegExp;
+  advertiser: AwinAdvertiserId;
+}[] = [
+  { host: 'www.fidelity.co.uk', match: /^\/sipp/, advertiser: 'fidelitySipp' },
+  { host: 'www.fidelity.co.uk', match: /^\/pension/, advertiser: 'fidelitySipp' },
+  { host: 'www.fidelity.co.uk', match: /^\/isa/, advertiser: 'fidelityIsa' },
+];
 
 /**
  * Awin ClickRef rules: max 50 characters, lowercase, and none of
@@ -105,7 +129,15 @@ export function advertiserForUrl(
   try {
     const url = new URL(destination);
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-    return HOST_TO_ADVERTISER[url.hostname.toLowerCase()] ?? null;
+    const host = url.hostname.toLowerCase();
+    const hostDefault = HOST_TO_ADVERTISER[host];
+    if (!hostDefault) return null;
+    for (const rule of PATH_TO_ADVERTISER) {
+      if (rule.host === host && rule.match.test(url.pathname)) {
+        return rule.advertiser;
+      }
+    }
+    return hostDefault;
   } catch {
     return null;
   }
