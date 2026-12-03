@@ -15,7 +15,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'anon').split(',')[0].trim();
-  if (isRateLimited(clientIp, 10, 60_000)) {
+  if (isRateLimited(clientIp, 10, 60000)) {
     return sendJson(res, 429, { error: 'Rate limit exceeded (10 requests per minute on free tier).' });
   }
 

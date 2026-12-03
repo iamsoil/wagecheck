@@ -1,4 +1,12 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path((?!api/)(?!\\.well-known)(?:[^/]+/)*[^/.]+)",
+      "destination": "/:path/",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/favicon.ico",

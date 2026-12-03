@@ -68,6 +68,8 @@ const PATH_TO_ADVERTISER: {
 /**
  * Awin ClickRef rules: max 50 characters, lowercase, and none of
  * `# + " ; & | '`. Anything else gets stripped.
+ *
+ * Source: https://success.awin.com/s/article/What-is-click-reference-and-what-can-I-use-this-for
  */
 function sanitizeClickRef(value: string): string {
   return value
@@ -97,8 +99,7 @@ export function pageSlug(pathname: string): string {
  * @param destination  The advertiser URL to land on (deep-linked to the exact
  *                      product page where the advertiser allows it).
  * @param clickRef     Where the click came from, e.g. `salary-calculator-savings`.
- *                      Surfaced in Awin's Click Reference report so we can see
- *                      which page drives commission.
+ *                      Goes into ClickRef2, NOT ClickRef1 — see below.
  * @param sourcePage   Full URL of the referring wagecheck page. Awin stores this
  *                      in the `publisher_url` column of the transaction report.
  */
@@ -114,11 +115,24 @@ export function awinLink(
   const params = new URLSearchParams({
     awinmid,
     awinaffid: AWIN_PUBLISHER_ID,
-    clickref: sanitizeClickRef(clickRef),
+    // Our placement slug goes in ClickRef2, not ClickRef1.
+    //
+    // Only ClickRef1 is transmitted to the advertiser's landing page — ClickRef2
+    // through ClickRef6 stay private to our own reports and the Publisher API.
+    // MoneySuperMarket (61791) explicitly asks publishers to leave ClickRef1
+    // free so its own click appends survive validation; a click whose appends
+    // are disturbed can be declined. Putting our slug in ClickRef1 risks that,
+    // and it buys us nothing: we read ClickRef data from exports and the
+    // Publisher API either way.
+    //
+    // Source: https://success.awin.com/s/article/What-is-click-reference-and-what-can-I-use-this-for
+    clickref2: sanitizeClickRef(clickRef),
     ued: destination,
   });
 
   if (sourcePage) {
+    // `extr` is Awin's parameter for the referring page URL.
+    // Source: https://success.awin.com/s/article/What-is-click-reference-and-what-can-I-use-this-for
     params.set('extr', sourcePage);
   }
 

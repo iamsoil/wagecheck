@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'automation/office']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The repo pins pnpm via the packageManager field in package.json.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Same two gates the Release department runs before merging, so a bad
+      # commit is caught here instead of at Vercel deploy time.
+      - name: Run tests
+        run: node --test "tests/*.test.mts"
+
+      - name: Build
+        run: pnpm build

@@ -28,8 +28,19 @@ test('destination URL survives as an encoded ued param', () => {
   const link = awinLink(dest, 'rental-yield-buy-to-let-mortgages');
   const u = new URL(link);
   assert.equal(u.searchParams.get('ued'), dest);
-  assert.equal(u.searchParams.get('clickref'), 'rental-yield-buy-to-let-mortgages');
+  assert.equal(u.searchParams.get('clickref2'), 'rental-yield-buy-to-let-mortgages');
   assert.equal(u.searchParams.get('awinaffid'), PUBLISHER);
+});
+
+test('the placement slug never occupies ClickRef1', () => {
+  // MoneySuperMarket requires ClickRef1 to stay free so its own click
+  // appends survive validation. Only ClickRef1 reaches the advertiser's
+  // landing page, so our slug must live in ClickRef2.
+  // Source: https://success.awin.com/s/article/What-is-click-reference-and-what-can-I-use-this-for
+  const link = awinLink('https://www.moneysupermarket.com/savings/', 'salary-calculator-savings');
+  const u = new URL(link);
+  assert.equal(u.searchParams.get('clickref'), null, `ClickRef1 must stay empty: ${link}`);
+  assert.equal(u.searchParams.get('clickref2'), 'salary-calculator-savings');
 });
 
 test('extr carries the referring wagecheck page', () => {
@@ -38,15 +49,15 @@ test('extr carries the referring wagecheck page', () => {
   assert.equal(new URL(link).searchParams.get('extr'), source);
 });
 
-test('clickref is lowercase and within Awin 50-char limit', () => {
+test('clickref2 is lowercase and within Awin 50-char limit', () => {
   const link = awinLink(
     'https://www.moneysupermarket.com/savings/',
     'A-VERY-LONG-CLICKREF-'.repeat(6),
   );
-  const ref = new URL(link).searchParams.get('clickref') ?? '';
-  assert.ok(ref.length <= 50, `clickref too long: ${ref.length}`);
+  const ref = new URL(link).searchParams.get('clickref2') ?? '';
+  assert.ok(ref.length <= 50, `clickref2 too long: ${ref.length}`);
   assert.equal(ref, ref.toLowerCase());
-  assert.ok(!/[#+";&|']/.test(ref), `illegal clickref chars: ${ref}`);
+  assert.ok(!/[#+";&|']/.test(ref), `illegal clickref2 chars: ${ref}`);
 });
 
 test('non-Awin hosts are left untracked', () => {
