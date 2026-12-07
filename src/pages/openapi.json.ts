@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { OPENAPI_DOCUMENT } from '../../utils/openapi.ts';
+import { OPENAPI_DOCUMENT } from '../utils/openapi.ts';
 
 /**
  * Prerendered OpenAPI description of the public API, served at /openapi.json.

@@ -55,9 +55,15 @@ import Layout from '../layouts/Layout.astro';
             <input type="checkbox" id="contact-confirm" required class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600" />
             <span>I confirm I have not included sensitive details such as NI numbers, bank details, payslips or passwords in this message. *</span>
           </label>
-          <button type="submit" class="w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700">
+          <input type="checkbox" name="botcheck" class="hidden" style="display: none;" aria-hidden="true" tabindex="-1" autocomplete="off" />
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGk1Z0UIGnzNsdSH" data-theme="light"></div>
+          <button id="contact-submit" type="submit" class="w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
             Send Message
           </button>
+          <p id="contact-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            Something went wrong and your message was not sent. Please email us directly at
+            <a href="mailto:hello@wagecheck.co.uk" class="font-semibold underline">hello@wagecheck.co.uk</a>.
+          </p>
         </form>
 
         <div id="contact-success" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
@@ -81,6 +87,10 @@ import Layout from '../layouts/Layout.astro';
         <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900">Support Info</h3>
           <div class="mt-4 space-y-3">
+            <div class="flex items-start gap-3">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
+              <p class="text-sm text-slate-600">Email us directly: <a href="mailto:hello@wagecheck.co.uk" class="font-semibold text-emerald-600 transition hover:text-emerald-700">hello@wagecheck.co.uk</a></p>
+            </div>
             <div class="flex items-start gap-3">
               <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
               <p class="text-sm text-slate-600">Response time: Within 24–48 business hours</p>
@@ -121,20 +131,70 @@ import Layout from '../layouts/Layout.astro';
     </div>
   </section>
 
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
   <script>
+    const WEB3FORMS_ACCESS_KEY = '699746e9-b0a4-41a9-8b85-d8d68c902230';
     const form = document.getElementById('contact-form');
     const success = document.getElementById('contact-success');
-    if (form && success) {
-      form.addEventListener('submit', (e) => {
+    const errorBox = document.getElementById('contact-error');
+    const submitBtn = document.getElementById('contact-submit');
+    if (form && success && submitBtn) {
+      const showFormError = () => {
+        errorBox?.classList.remove('hidden');
+        // Ask Turnstile for a fresh token so the user can retry.
+        (window as any).turnstile?.reset?.();
+      };
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        errorBox?.classList.add('hidden');
         const name = (document.getElementById('contact-name') as HTMLInputElement)?.value.trim();
         const email = (document.getElementById('contact-email') as HTMLInputElement)?.value.trim();
         const topic = (document.getElementById('contact-topic') as HTMLSelectElement)?.value;
         const message = (document.getElementById('contact-message') as HTMLTextAreaElement)?.value.trim();
         const confirm = (document.getElementById('contact-confirm') as HTMLInputElement)?.checked;
         if (!name || !email || !topic || !message || !confirm) return;
-        form.classList.add('hidden');
-        success.classList.remove('hidden');
+        const tokenInput = form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null;
+        const token = tokenInput?.value ?? '';
+        if (!token) {
+          showFormError();
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+        try {
+          // 1) Server-side Turnstile verification via our own /api/contact endpoint.
+          const verifyRes = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 'cf-turnstile-response': token }),
+          });
+          if (!verifyRes.ok) throw new Error('turnstile verification failed');
+          // 2) Deliver the message (Web3Forms → hello@wagecheck.co.uk → Gmail).
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: `wagecheck contact form: ${topic}`,
+              from_name: `${name} (wagecheck.co.uk)`,
+              name,
+              email,
+              topic,
+              message,
+            }),
+          });
+          const data = (await res.json()) as { success?: boolean };
+          if (!data.success) throw new Error('send failed');
+          form.classList.add('hidden');
+          success.classList.remove('hidden');
+          success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch {
+          showFormError();
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Message';
+        }
       });
     }
   </script>

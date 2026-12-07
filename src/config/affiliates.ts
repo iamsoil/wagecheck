@@ -5,8 +5,9 @@
  * Awin has no way to attribute the click and the commission is never paid.
  * A bare link to the advertiser's site earns nothing.
  *
- * Publisher ID: 3108092 (registered on the personal Gmail address, not
- * hello@wagecheck.co.uk — that address is not set up yet).
+ * Publisher ID: 3108092. Awin profile is registered on the personal Gmail
+ * address; hello@wagecheck.co.uk is live (Dec 2026) and should be used for
+ * future network signups and site contact.
  */
 
 /** Awin publisher ID for wagecheck.co.uk. */
