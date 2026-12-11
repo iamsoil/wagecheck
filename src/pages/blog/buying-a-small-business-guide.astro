@@ -1,0 +1,159 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { awinLink, pageSlug } from '../../config/affiliates';
+
+const slug = pageSlug(Astro.url.pathname);
+const sourcePage = new URL(Astro.url.pathname, 'https://www.wagecheck.co.uk').href;
+const wbfsLink = awinLink('https://worldbusinessesforsale.com/', `${slug}-wbfs`, sourcePage);
+---
+
+<Layout
+  title="Buying a Small Business in the UK: Income, Costs & Take-Home | wagecheck"
+  description="A UK guide to buying a small business or website as a second income: typical prices, how earnings are taxed, and how it changes your take-home pay in 2026/27."
+  breadcrumbName="Buying a Small Business Guide"
+>
+  <section class="bg-gradient-to-br from-emerald-50 via-white to-lime-50">
+    <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">Guide</p>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+        Buying a Small Business in the UK: <span class="font-display italic text-emerald-600">A Route to More Take-Home</span>
+      </h1>
+      <p class="mt-4 text-lg leading-8 text-slate-600">
+        Most people raise their income a few percent at a time with pay rises. Buying an existing small business — even a small one — can change your income in steps instead. This guide explains what small businesses sell for, how the earnings are taxed for a UK buyer, and how the numbers change your monthly take-home pay.
+      </p>
+      <p class="mt-2 text-sm text-slate-500">Last updated: December 2026 · Tax year 2026/27</p>
+    </div>
+  </section>
+
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="prose prose-slate max-w-none space-y-8 text-base leading-7 text-slate-700">
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Why buy a business instead of starting one?</h2>
+        <p>
+          Starting from zero means months or years before any income arrives. An existing business already has customers, a track record and — crucially — <strong>documented earnings</strong>. You can see what it makes before you commit, which is why lenders and buyers prefer it.
+        </p>
+        <p>
+          For employed people, the common pattern is buying a small side business: a website, a local service (lawn care, cleaning, tutoring), a vending route or an e-commerce store. These trade at anything from a few hundred pounds for a content website up to tens of thousands for established local firms with contracts and staff.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">What small businesses actually sell for</h2>
+        <p>
+          Small businesses are usually priced as a multiple of their annual profit. Rough rules of thumb in the UK small-business market:
+        </p>
+        <div class="my-6 overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Typical multiple</th>
+                <th class="px-4 py-3">Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-slate-100">
+                <td class="px-4 py-3 font-semibold text-slate-900">Content / affiliate websites</td>
+                <td class="px-4 py-3">30–40× monthly profit</td>
+                <td class="px-4 py-3">£1,000/mo profit → £30k–£40k</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="px-4 py-3 font-semibold text-slate-900">E-commerce store</td>
+                <td class="px-4 py-3">2–3× annual profit</td>
+                <td class="px-4 py-3">£20k/yr profit → £40k–£60k</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="px-4 py-3 font-semibold text-slate-900">Local service business</td>
+                <td class="px-4 py-3">1–2× annual revenue</td>
+                <td class="px-4 py-3">£50k/yr revenue → £50k–£100k</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-slate-900">SaaS / subscription app</td>
+                <td class="px-4 py-3">3–5× annual revenue</td>
+                <td class="px-4 py-3">£10k/yr revenue → £30k–£50k</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          You can browse live listings — from tiny side projects to established companies — on marketplaces like <a href={wbfsLink} target="_blank" rel="noopener sponsored" class="text-emerald-600 hover:text-emerald-700 font-semibold">World Businesses for Sale</a> to get a feel for what's available in your budget.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">How the earnings change your take-home</h2>
+        <p>
+          If you're employed and buy a side business, its profits sit on top of your salary for tax. Everything you earn is combined: salary first, then business profit. So the business profit is taxed at your <strong>highest marginal rate</strong> — basic rate (20%) up to £50,270 of total income, then 40%.
+        </p>
+        <p>
+          Example: you earn £35,000 employed (about <a href="/salary/35000" class="font-semibold text-emerald-600 hover:text-emerald-700">£2,259/mo take-home</a>) and buy a website making £6,000 a year. The £6,000 sits between £35,000 and £41,000 of income, so it's taxed at 20% plus Class 4 NICs at 6% — you keep roughly £4,400 of it, around £370 a month extra.
+        </p>
+        <p>
+          If your total income crosses £50,270 the next pounds are taxed at 40%, and crossing £100,000 starts to shrink your Personal Allowance too — the point where a pay-rise calculator stops being optional.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Your questions answered</h2>
+
+        <h3 class="text-xl font-bold text-slate-900">Do I need to register with HMRC?</h3>
+        <p>
+          Yes — if you're employed and start earning self-employed income, you must register for Self Assessment by 5 October after the end of the tax year in which you first earned it. Read our <a href="/blog/self-employed-tax-guide/" class="font-semibold text-emerald-600 hover:text-emerald-700">self-employed tax guide</a> for the full process and deadlines.
+        </p>
+
+        <h3 class="text-xl font-bold text-slate-900">Can I buy a business through a limited company?</h3>
+        <p>
+          Yes, if you already have one. Corporation tax is 19% (rising to 25% above £50,000 of profits for associated companies), which can be lower than your marginal income-tax rate — but the money is still inside the company until you pay yourself. For most people buying one small side business, staying a sole trader is simpler and cheaper to run.
+        </p>
+
+        <h3 class="text-xl font-bold text-slate-900">How do I know a listing's numbers are real?</h3>
+        <p>
+          Ask for proof: bank statements, VAT returns, the last filed accounts. Anything the seller can't evidence, treat as zero. A business that "could make £2,000 a month but I haven't had time" is worth what it makes now, not what it could.
+        </p>
+
+        <h3 class="text-xl font-bold text-slate-900">What about buying a job?</h3>
+        <p>
+          A business that depends entirely on you working full-time is a job you paid for. The multiple should reflect that — a one-person service business with no staff usually trades closer to 1× revenue than a business with systems and repeat contracts. Buy the income, not the workload.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Work out what the extra income does to your pay</h2>
+        <p>
+          Before you buy anything, run the numbers both ways:
+        </p>
+        <ul class="mt-4 ml-6 list-disc space-y-2">
+          <li>
+            <a href="/self-employed-tax-calculator/" class="font-semibold text-emerald-600 hover:text-emerald-700">Self-employed tax calculator</a> — enter the business's expected profit to see income tax and Class 2/4 NICs on it.
+          </li>
+          <li>
+            <a href="/compare-salaries/" class="font-semibold text-emerald-600 hover:text-emerald-700">Compare salaries</a> — see your income before and after the business profit side by side.
+          </li>
+          <li>
+            <a href="/salary-tables/" class="font-semibold text-emerald-600 hover:text-emerald-700">Salary tables</a> — find the total income level your salary plus business profit lands you at.
+          </li>
+          <li>
+            <a href="/mortgage-affordability/" class="font-semibold text-emerald-600 hover:text-emerald-700">Mortgage affordability calculator</a> — extra self-employed income changes what you can borrow (usually after 1–2 years of accounts).
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Where to look for listings</h2>
+        <p>
+          Beyond business-transfer agents and the marketplaces, global directories let you browse by price and sector. <a href={wbfsLink} target="_blank" rel="noopener sponsored" class="text-emerald-600 hover:text-emerald-700 font-semibold">World Businesses for Sale</a> lists everything from micro side-projects to established companies across the UK and abroad — useful for calibrating what £5,000 or £50,000 actually buys before you talk to any seller. <span class="text-slate-500">(Sponsored link.)</span>
+        </p>
+        <p>
+          Whatever you buy, keep the first year simple: separate business bank account, record every invoice and expense, and file on time. The tax side of a small acquisition is easy — it's the bookkeeping people let slide.
+        </p>
+      </section>
+
+      <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+        <h2 class="text-xl font-bold text-slate-900">Check your numbers first</h2>
+        <p class="mt-2 text-sm text-slate-600">
+          Use our <a href="/salary-calculator/" class="font-semibold text-emerald-600 hover:text-emerald-700">take-home pay calculator</a> to see exactly where your current salary lands you, then layer the business profit on top with the <a href="/self-employed-tax-calculator/" class="font-semibold text-emerald-600 hover:text-emerald-700">self-employed calculator</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</Layout>
