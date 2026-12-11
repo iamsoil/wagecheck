@@ -33,6 +33,18 @@ export const AWIN_ADVERTISERS = {
   fidelityIsa: '9992',
   /** Fidelity SIPP. */
   fidelitySipp: '9993',
+  /**
+   * World Businesses for Sale (joined Dec 2026) — global marketplace for
+   * buying and selling businesses. Fits wagecheck's side-income /
+   * "extra earnings" content. £1,500 AOV, 30-day cookie.
+   */
+  worldBusinessesForSale: '116725',
+  /**
+   * Moola Pro (UK) (joined Dec 2026) — open-banking finance tracking app,
+   * £10.99/mo or £99.99/yr. Bounty: £6–£8 per monthly, £22–£30 per annual
+   * subscription. Domain is moola-money.com (app at app.moola-money.com).
+   */
+  moolaPro: '127357',
 } as const;
 
 export type AwinAdvertiserId = keyof typeof AWIN_ADVERTISERS;
@@ -46,6 +58,11 @@ const HOST_TO_ADVERTISER: Record<string, AwinAdvertiserId> = {
   'moneysupermarket.com': 'moneysupermarket',
   'www.fidelity.co.uk': 'fidelityIsa',
   'fidelity.co.uk': 'fidelityIsa',
+  'worldbusinessesforsale.com': 'worldBusinessesForSale',
+  'www.worldbusinessesforsale.com': 'worldBusinessesForSale',
+  'moola-money.com': 'moolaPro',
+  'app.moola-money.com': 'moolaPro',
+  'www.moola-money.com': 'moolaPro',
 };
 
 /**
