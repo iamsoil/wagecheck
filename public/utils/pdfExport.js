@@ -1,6 +1,67 @@
 // PDF Export — browser-compatible version using CDN dependencies
 // This file is served from /utils/pdfExport.js and loaded dynamically in the browser
 
+// Load jsPDF and jspdf-autotable from CDN if not already loaded
+(function loadDependencies() {
+  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.autoTable) return Promise.resolve();
+  
+  const scripts = [
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
+  ];
+  
+  return Promise.all(scripts.map(src => new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  })));
+})();
+
+// Load jsPDF and jspdf-autotable from CDN if not already loaded
+(function loadDependencies() {
+  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.autoTable) return Promise.resolve();
+  
+  const scripts = [
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
+  ];
+  
+  return Promise.all(scripts.map(src => new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  })));
+})();
+
+// Dependency loading helper
+let _depsReady = null;
+function depsReady() {
+  if (!_depsReady) {
+    _depsReady = (async () => {
+      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.autoTable) return;
+      const scripts = [
+        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+        'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
+      ];
+      await Promise.all(scripts.map(src => new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      })));
+    })();
+  }
+  return _depsReady;
+}
+
 // Exact brand colors from the site (tailwind emerald palette)
 const EMERALD_600 = [5, 150, 105];      // #059669 - primary brand
 const EMERALD_700 = [4, 120, 87];       // #047857 - darker
@@ -110,8 +171,8 @@ function resultsTable(doc, head, body, startY, options = {}) {
 }
 
 // ===== PDF Generators =====
-export function generateSalaryPDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateSalaryPDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Salary Calculation Report', 'Take-home pay breakdown for 2026/27');
 
   let y = inputTable(doc, [
@@ -146,8 +207,8 @@ export function generateSalaryPDF(d) {
   doc.save(`wagecheck-salary-${d.grossSalaryRaw || 'report'}.pdf`);
 }
 
-export function generateStampDutyPDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateStampDutyPDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Stamp Duty Calculation Report', 'SDLT / LBTT / LTT for 2026/27');
 
   let y = inputTable(doc, [
@@ -167,8 +228,8 @@ export function generateStampDutyPDF(d) {
   doc.save(`wagecheck-stamp-duty-${d.propertyPriceRaw || 'report'}.pdf`);
 }
 
-export function generateBonusPDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateBonusPDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Bonus Tax Calculation Report', 'Tax on bonus payment for 2026/27');
 
   let y = inputTable(doc, [
@@ -200,8 +261,8 @@ export function generateBonusPDF(d) {
   doc.save(`wagecheck-bonus-${d.bonusRaw || 'report'}.pdf`);
 }
 
-export function generatePayRisePDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generatePayRisePDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Pay Rise Comparison Report', 'Before vs after pay increase for 2026/27');
 
   let y = inputTable(doc, [
@@ -225,8 +286,8 @@ export function generatePayRisePDF(d) {
   doc.save(`wagecheck-pay-rise-${d.newSalaryRaw || 'report'}.pdf`);
 }
 
-export function generateMortgagePDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateMortgagePDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Mortgage Affordability Report', 'Borrowing capacity for 2026/27');
 
   let y = inputTable(doc, [
@@ -259,8 +320,8 @@ export function generateMortgagePDF(d) {
   doc.save(`wagecheck-mortgage-${d.yourSalaryRaw || 'report'}.pdf`);
 }
 
-export function generateHourlyWagePDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateHourlyWagePDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Hourly Wage Calculation Report', 'Take-home from hourly rate for 2026/27');
 
   let y = inputTable(doc, [
@@ -283,8 +344,8 @@ export function generateHourlyWagePDF(d) {
   doc.save(`wagecheck-hourly-${d.hourlyRateRaw || 'report'}.pdf`);
 }
 
-export function generateProRataPDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateProRataPDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Pro-Rata Salary Report', 'Part-time equivalent for 2026/27');
 
   let y = inputTable(doc, [
@@ -307,8 +368,8 @@ export function generateProRataPDF(d) {
   doc.save(`wagecheck-prorata-${d.fullTimeSalaryRaw || 'report'}.pdf`);
 }
 
-export function generateRentalYieldPDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateRentalYieldPDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Rental Yield Calculation Report', 'Property investment analysis for 2026/27');
 
   let y = inputTable(doc, [
@@ -339,8 +400,8 @@ export function generateRentalYieldPDF(d) {
   doc.save(`wagecheck-rental-yield-${d.propertyPriceRaw || 'report'}.pdf`);
 }
 
-export function generateComparePDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateComparePDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Salary Comparison Report', 'Side-by-side job offer comparison');
 
   let y = inputTable(doc, [
@@ -369,8 +430,8 @@ export function generateComparePDF(d) {
   doc.save('wagecheck-compare-salaries.pdf');
 }
 
-export function generateRequiredSalaryPDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateRequiredSalaryPDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Required Salary Report', 'Gross salary needed for target take-home');
 
   let y = inputTable(doc, [
@@ -404,8 +465,8 @@ export function generateRequiredSalaryPDF(d) {
   doc.save('wagecheck-required-salary.pdf');
 }
 
-export function generateOvertimePDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateOvertimePDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Overtime Pay Report', 'Additional earnings from overtime hours');
 
   let y = inputTable(doc, [
@@ -438,8 +499,8 @@ export function generateOvertimePDF(d) {
   doc.save('wagecheck-overtime-pay.pdf');
 }
 
-export function generateNMWPDF(d) {
-  const doc = new window.jspdf.jsPDF();
+export async function generateNMWPDF(d) { await depsReady();
+  const doc = new (window.jspdf.jsPDF || window.jspdf)();
   addHeader(doc, 'Minimum Wage Report', 'National Minimum/Living Wage for 2026/27');
 
   let y = inputTable(doc, [
