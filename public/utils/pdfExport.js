@@ -1,5 +1,5 @@
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+// PDF Export — browser-compatible version using CDN dependencies
+// This file is served from /utils/pdfExport.js and loaded dynamically in the browser
 
 // Exact brand colors from the site (tailwind emerald palette)
 const EMERALD_600 = [5, 150, 105];      // #059669 - primary brand
@@ -66,8 +66,8 @@ function addDisclaimer(doc, y) {
   doc.setTextColor(...SLATE_500);
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(7.5);
-  doc.text('Disclaimer: Estimates based on 2026/27 HMRC guidance. Not professional financial advice.', MARGIN, y, { maxWidth: w - 2 * MARGIN });
-  doc.text('Consult HMRC or a certified accountant for your specific circumstances.', MARGIN, y + 5, { maxWidth: w - 2 * MARGIN });
+  doc.text('Disclaimer: Estimates based on 2026/27 HMRC guidance. Not professional financial advice.', MARGIN, y, { maxWidth: PAGE_W - 2 * MARGIN });
+  doc.text('Consult HMRC or a qualified accountant for your specific circumstances.', MARGIN, y + 5, { maxWidth: PAGE_W - 2 * MARGIN });
 }
 
 // ===== Helpers =====
@@ -79,7 +79,7 @@ function sectionTitle(doc, text, y) {
 }
 
 function inputTable(doc, data, startY) {
-  autoTable(doc, {
+  doc.autoTable({
     startY,
     head: [['Input', 'Value']],
     body: data,
@@ -93,7 +93,7 @@ function inputTable(doc, data, startY) {
 }
 
 function resultsTable(doc, head, body, startY, options = {}) {
-  autoTable(doc, {
+  doc.autoTable({
     startY,
     head: [head],
     body,
@@ -111,7 +111,7 @@ function resultsTable(doc, head, body, startY, options = {}) {
 
 // ===== PDF Generators =====
 export function generateSalaryPDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Salary Calculation Report', 'Take-home pay breakdown for 2026/27');
 
   let y = inputTable(doc, [
@@ -147,7 +147,7 @@ export function generateSalaryPDF(d) {
 }
 
 export function generateStampDutyPDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Stamp Duty Calculation Report', 'SDLT / LBTT / LTT for 2026/27');
 
   let y = inputTable(doc, [
@@ -168,7 +168,7 @@ export function generateStampDutyPDF(d) {
 }
 
 export function generateBonusPDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Bonus Tax Calculation Report', 'Tax on bonus payment for 2026/27');
 
   let y = inputTable(doc, [
@@ -201,7 +201,7 @@ export function generateBonusPDF(d) {
 }
 
 export function generatePayRisePDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Pay Rise Comparison Report', 'Before vs after pay increase for 2026/27');
 
   let y = inputTable(doc, [
@@ -226,7 +226,7 @@ export function generatePayRisePDF(d) {
 }
 
 export function generateMortgagePDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Mortgage Affordability Report', 'Borrowing capacity for 2026/27');
 
   let y = inputTable(doc, [
@@ -260,7 +260,7 @@ export function generateMortgagePDF(d) {
 }
 
 export function generateHourlyWagePDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Hourly Wage Calculation Report', 'Take-home from hourly rate for 2026/27');
 
   let y = inputTable(doc, [
@@ -284,7 +284,7 @@ export function generateHourlyWagePDF(d) {
 }
 
 export function generateProRataPDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Pro-Rata Salary Report', 'Part-time equivalent for 2026/27');
 
   let y = inputTable(doc, [
@@ -308,7 +308,7 @@ export function generateProRataPDF(d) {
 }
 
 export function generateRentalYieldPDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Rental Yield Calculation Report', 'Property investment analysis for 2026/27');
 
   let y = inputTable(doc, [
@@ -340,7 +340,7 @@ export function generateRentalYieldPDF(d) {
 }
 
 export function generateComparePDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Salary Comparison Report', 'Side-by-side job offer comparison');
 
   let y = inputTable(doc, [
@@ -370,7 +370,7 @@ export function generateComparePDF(d) {
 }
 
 export function generateRequiredSalaryPDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Required Salary Report', 'Gross salary needed for target take-home');
 
   let y = inputTable(doc, [
@@ -405,7 +405,7 @@ export function generateRequiredSalaryPDF(d) {
 }
 
 export function generateOvertimePDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Overtime Pay Report', 'Additional earnings from overtime hours');
 
   let y = inputTable(doc, [
@@ -439,7 +439,7 @@ export function generateOvertimePDF(d) {
 }
 
 export function generateNMWPDF(d) {
-  const doc = new jsPDF();
+  const doc = new window.jspdf.jsPDF();
   addHeader(doc, 'Minimum Wage Report', 'National Minimum/Living Wage for 2026/27');
 
   let y = inputTable(doc, [
