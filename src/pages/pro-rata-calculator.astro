@@ -773,7 +773,7 @@ const initialShareRows = [
       const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generateProRataPDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateProRataPDF } = mod;
         const gross = (state.ftSalary / state.ft) * state.actual;
         const result = calculateTakeHomePay({ grossAnnualSalary: gross, pensionContributionPercent: state.pension, studentLoanPlan: state.loan, region: state.region, taxCode: '1257L' });
         const f = (n: number) => `\u00a3${Math.round(n).toLocaleString('en-GB')}`;

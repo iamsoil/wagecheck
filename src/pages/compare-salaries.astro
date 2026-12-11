@@ -396,7 +396,7 @@ function buildPanel(panel: string, defaults: typeof defaultA) {
       const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generateComparePDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateComparePDF } = mod;
         const f = (n: number) => `\u00a3${Math.round(n).toLocaleString('en-GB')}`;
         generateComparePDF({
           grossA: f(results.a.gross), grossB: f(results.b.gross),

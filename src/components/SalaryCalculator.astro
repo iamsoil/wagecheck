@@ -769,7 +769,7 @@ const keepOffset = circleCircumference * (1 - defaultResult.percentageTakenHome 
     pdfBtns.forEach((btn) => btn.classList.remove('hidden'));
     pdfBtns.forEach((btn, idx) => {
       btn.addEventListener('click', async () => {
-        const { generateSalaryPDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateSalaryPDF } = mod;
         const s = state[idx];
         const r = calculateTakeHomePay({
           grossAnnualSalary: s.gross,

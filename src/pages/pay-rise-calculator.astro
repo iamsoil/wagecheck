@@ -435,7 +435,7 @@ const inputClasses = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 
       const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generatePayRisePDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generatePayRisePDF } = mod;
         const currentSalary = Math.max(parseFloat(currentInput?.value || '0'), 0);
         const newSalary = Math.max(parseFloat(newInput?.value || '0'), 0);
         const taxCode = taxCodeInput?.value || '1257L';

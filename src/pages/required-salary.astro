@@ -487,7 +487,7 @@ const initialShareRows = [
       const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generateRequiredSalaryPDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateRequiredSalaryPDF } = mod;
         const desiredNet = state.monthly > 0 ? state.monthly * 12 : state.annual;
         const gross = findRequiredGross(desiredNet, { pensionContributionPercent: state.pension, studentLoanPlan: state.loan, region: state.region, taxCode: state.taxCode, blindAllowance: state.blind, marriageAllowance: state.marriage });
         const result = calculateTakeHomePay({ grossAnnualSalary: gross, pensionContributionPercent: state.pension, studentLoanPlan: state.loan, region: state.region, taxCode: state.taxCode, blindAllowance: state.blind, marriageAllowance: state.marriage });

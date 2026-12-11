@@ -445,7 +445,7 @@ const depositPct = maxPropertyPrice > 0 ? (defaultDeposit / maxPropertyPrice) * 
       const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generateMortgagePDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateMortgagePDF } = mod;
         const combined = state.salary + state.partner;
         const maxBorrowing = combined * 4.5;
         const maxProperty = maxBorrowing + state.deposit;

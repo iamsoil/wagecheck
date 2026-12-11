@@ -360,7 +360,7 @@ const initialStack = [
     const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
     pdfBtn?.classList.remove('hidden');
     pdfBtn?.addEventListener('click', async () => {
-      const { generateStampDutyPDF } = await import('../utils/pdfExport.js');
+      const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateStampDutyPDF } = mod;
       const r = calculateStampDuty(state.price, state.location, state.buyer);
       const locationLabels: Record<string, string> = { england: 'England & Northern Ireland', wales: 'Wales', scotland: 'Scotland' };
       const buyerLabels: Record<string, string> = { 'first-time-buyer': 'First-time buyer', standard: 'Home mover', 'buy-to-let': 'Buy-to-let / second home', 'non-uk-resident': 'Non-UK resident' };

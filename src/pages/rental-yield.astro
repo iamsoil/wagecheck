@@ -272,7 +272,7 @@ const money = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
       const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generateRentalYieldPDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateRentalYieldPDF } = mod;
         const grossYield = state.price > 0 ? (state.rent / state.price) * 100 : 0;
         const annualInterest = state.mortgage * (state.rate / 100);
         const netIncome = state.rent - annualInterest;

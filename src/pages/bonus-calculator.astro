@@ -394,7 +394,7 @@ const initialOffset = CIRCUMFERENCE - (initialPct / 100) * CIRCUMFERENCE;
       const pdfBtn = root.querySelector<HTMLElement>('[data-download-pdf]');
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generateBonusPDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateBonusPDF } = mod;
         const salary = Math.max(parseFloat(salaryInput?.value || '0') || 0, 0);
         const bonus = Math.max(parseFloat(bonusInput?.value || '0') || 0, 0);
         const taxCode = taxCodeInput?.value || '1257L';

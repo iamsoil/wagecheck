@@ -266,7 +266,7 @@ const vsAverage = amount >= avgUkSalary ? `above the UK average salary of around
   <script>
     document.querySelectorAll<HTMLElement>('[data-download-pdf]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const { generateSalaryPDF } = await import('../../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateSalaryPDF } = mod;
         const f = (n: number) => `\u00a3${Math.round(n).toLocaleString('en-GB')}`;
         const gross = parseFloat(btn.dataset.gross || '0');
         const incomeTax = parseFloat(btn.dataset.incomeTax || '0');

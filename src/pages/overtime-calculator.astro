@@ -417,7 +417,7 @@ const cardClasses = 'rounded-2xl border border-slate-100 bg-white p-5';
       recompute();
       pdfBtn?.classList.remove('hidden');
       pdfBtn?.addEventListener('click', async () => {
-        const { generateOvertimePDF } = await import('../utils/pdfExport.js');
+        const mod = await import(new URL('/utils/pdfExport.js', import.meta.url)); const { generateOvertimePDF } = mod;
         const multiplier = getEffectiveMultiplier();
         const gross = state.rate * multiplier * state.hours;
         const { taxRate, niRate } = getMarginalRates(state.salary, state.taxCode);
