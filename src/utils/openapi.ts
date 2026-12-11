@@ -1,15 +1,17 @@
 /**
  * OpenAPI 3.1 description of the public wagecheck API.
  *
- * This is the machine-readable contract for the two live endpoints:
+ * This is the machine-readable contract for the three live endpoints:
  *   POST /api/tax
  *   POST /api/stamp-duty
+ *   POST /api/contact
  *
  * It is prerendered to /openapi.json by src/pages/openapi.json.ts.
  *
- * Every request and response field below mirrors the handlers in api/tax.ts
- * and api/stamp-duty.ts, and every rate figure comes from the shared engine
- * in src/utils/tax.ts (see RATES_SOURCES there for the gov.uk citations).
+ * Every request and response field below mirrors the handlers in api/tax.ts,
+ * api/stamp-duty.ts and api/contact.ts, and every rate figure comes from the
+ * shared engine in src/utils/tax.ts (see RATES_SOURCES there for the
+ * gov.uk citations).
  */
 
 const RATE_LIMIT_DESCRIPTION =
@@ -32,13 +34,13 @@ export const OPENAPI_DOCUMENT = {
     title: 'Wagecheck UK Tax & Salary Calculation API',
     version: '1.0.0',
     summary:
-      'Free UK take-home pay and stamp duty calculation endpoints for the 2026/27 tax year.',
+      'Free UK take-home pay, stamp duty and contact form endpoints for the 2026/27 tax year.',
     description: [
       'Wagecheck calculates UK take-home pay, income tax, National Insurance,',
       'student loan repayments, pension contributions and stamp duty using',
       'published HM Revenue & Customs rates for the 2026/27 tax year.',
       '',
-      'There is no paid tier. Both endpoints are free, need no API key, no',
+      'There is no paid tier. All endpoints are free, need no API key, no',
       'account and no payment details. The rate limit is',
       '10 requests per minute per IP address.',
       '',
@@ -68,6 +70,10 @@ export const OPENAPI_DOCUMENT = {
     {
       name: 'Stamp duty',
       description: 'SDLT, LBTT and LTT on residential property.',
+    },
+    {
+      name: 'Contact',
+      description: 'Contact form Turnstile verification.',
     },
   ],
   paths: {
@@ -116,21 +122,15 @@ export const OPENAPI_DOCUMENT = {
           },
           '400': {
             description: 'The request body was missing or invalid.',
-            content: {
-              'application/json': { schema: ERROR_SCHEMA },
-            },
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
           },
           '405': {
             description: 'The endpoint only accepts POST.',
-            content: {
-              'application/json': { schema: ERROR_SCHEMA },
-            },
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
           },
           '429': {
             description: RATE_LIMIT_DESCRIPTION,
-            content: {
-              'application/json': { schema: ERROR_SCHEMA },
-            },
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
           },
         },
       },
@@ -187,21 +187,74 @@ export const OPENAPI_DOCUMENT = {
           },
           '400': {
             description: 'The request body was missing or invalid.',
-            content: {
-              'application/json': { schema: ERROR_SCHEMA },
-            },
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
           },
           '405': {
             description: 'The endpoint only accepts POST.',
-            content: {
-              'application/json': { schema: ERROR_SCHEMA },
-            },
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
           },
           '429': {
             description: RATE_LIMIT_DESCRIPTION,
-            content: {
-              'application/json': { schema: ERROR_SCHEMA },
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
+          },
+        },
+      },
+    },
+    '/api/contact': {
+      post: {
+        tags: ['Contact'],
+        summary: 'Verify a Cloudflare Turnstile token for the contact form',
+        description: 'Server-side verification of the Turnstile widget token. Returns success if the token is valid and originates from an allowed hostname.',
+        operationId: 'verifyTurnstileToken',
+        requestBody: {
+          required: true,
+          content: {
+            'application/x-www-form-urlencoded': {
+              schema: {
+                type: 'object',
+                required: ['cf-turnstile-response'],
+                properties: {
+                  'cf-turnstile-response': {
+                    type: 'string',
+                    description: 'The token returned by the Turnstile widget after user interaction.',
+                    minLength: 1,
+                    maxLength: 2048,
+                  },
+                },
+              },
             },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Token verified successfully.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                  },
+                  required: ['success'],
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Missing or malformed request.',
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
+          },
+          '403': {
+            description: 'Token invalid, expired, or from disallowed hostname.',
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
+          },
+          '405': {
+            description: 'The endpoint only accepts POST.',
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
+          },
+          '429': {
+            description: RATE_LIMIT_DESCRIPTION,
+            content: { 'application/json': { schema: ERROR_SCHEMA } },
           },
         },
       },
@@ -264,7 +317,7 @@ export const OPENAPI_DOCUMENT = {
           blindAllowance: {
             type: 'boolean',
             default: false,
-            description: 'Add the Blind Person’s Allowance of £3,250 for 2026/27.',
+            description: 'Add the Blind Person\'s Allowance of £3,250 for 2026/27.',
           },
           marriageAllowance: {
             type: 'boolean',
@@ -446,3 +499,4 @@ export const OPENAPI_DOCUMENT = {
     },
   },
 } as const;
+
