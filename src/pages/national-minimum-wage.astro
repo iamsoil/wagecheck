@@ -30,10 +30,39 @@ const computed = nmwRates.map((row) => {
   };
 });
 
+// Rates by year from GOV.UK — National Minimum Wage rates (verified 14 Dec 2026)
+// https://www.gov.uk/national-minimum-wage-rates
+const ratesByYear = [
+  { year: 'April 2027 (announced)', nlw: 13.21, y18_20: 11.27, u18: 8.31, apprentice: 8.31 },
+  { year: 'April 2026 (current)', nlw: 12.71, y18_20: 10.85, u18: 8.00, apprentice: 8.00 },
+  { year: 'April 2025', nlw: 12.21, y18_20: 10.00, u18: 7.55, apprentice: 7.55 },
+  { year: 'April 2024', nlw: 11.44, y18_20: 8.60, u18: 6.40, apprentice: 6.40 },
+];
+
+const calcTakeHome = (rate: number, hours: number) => {
+  const annual = Math.round(rate * hours * 52);
+  const result = calculateTakeHomePay({
+    grossAnnualSalary: annual,
+    pensionContributionPercent: 5,
+    studentLoanPlan: 'none',
+    region: 'rest-of-uk',
+    taxCode: '1257L',
+  });
+  return { grossMonthly: annual / 12, takeHomeMonthly: result.monthlyTakeHome };
+};
+
+// Monthly figures for the NLW (21+) and 18–20 rate at both 37.5h and 40h weeks
+const monthlyRows = [
+  { label: '21+ (NLW), 37.5h week', ...calcTakeHome(12.71, 37.5) },
+  { label: '21+ (NLW), 40h week', ...calcTakeHome(12.71, 40) },
+  { label: '18–20, 37.5h week', ...calcTakeHome(10.85, 37.5) },
+  { label: '18–20, 40h week', ...calcTakeHome(10.85, 40) },
+];
+
 const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
 ---
 
-<Layout title="Minimum Wage 2026 UK | Rates & Take-Home Pay | Wagecheck" description="UK National Minimum Wage and National Living Wage rates for 2026/27. See hourly rates, monthly pay and take-home pay after tax for all age groups.">
+<Layout title="Minimum Wage 2026 UK: Hourly & Monthly Rates | Wagecheck" description="UK minimum wage 2026: hourly and monthly rates for every age group, take-home pay after tax, NMW rates by year, and the new April 2027 rates (£13.21 NLW).">
   <CalculatorHero
     category="National Minimum Wage"
     titleHtml='National Minimum Wage <span class="font-display italic text-emerald-600">2026</span> UK'
@@ -87,6 +116,70 @@ const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
 
   <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
     <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Minimum Wage Per Month in 2026 (Gross &amp; Take-Home)</h2>
+      <p class="mt-2 text-sm text-slate-600">How much minimum wage is per month depends on your contracted hours. Gross pay is your hourly rate × hours; take-home is after income tax, National Insurance and 5% pension.</p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="sticky top-0 bg-emerald-600 text-left text-xs font-semibold uppercase tracking-wider text-white">
+              <th class="rounded-tl-lg px-4 py-3">Rate &amp; hours</th>
+              <th class="px-4 py-3 text-right">Monthly gross</th>
+              <th class="rounded-tr-lg px-4 py-3 text-right">Monthly take-home</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyRows.map((row, i) => (
+              <tr class:list={['border-b border-slate-100', i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50']}>
+                <td class="px-4 py-3 font-medium text-slate-900">{row.label}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">{gb(row.grossMonthly)}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">{gb(row.takeHomeMonthly)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-500">Tax code 1257L, no student loan. Part-time or zero-hours? Use the <a href="/hourly-wage-calculator/" class="text-emerald-600 hover:text-emerald-700 font-semibold">hourly wage calculator</a> or the <a href="/pro-rata-calculator/" class="text-emerald-600 hover:text-emerald-700 font-semibold">pro-rata calculator</a> for your exact hours.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">NMW Rates by Year: 2024 to 2027</h2>
+      <p class="mt-2 text-sm text-slate-600">Minimum wage rates (NMW and NLW) by year, in £ per hour. The April 2027 rates have been announced and take effect from 1 April 2027.</p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="sticky top-0 bg-emerald-600 text-left text-xs font-semibold uppercase tracking-wider text-white">
+              <th class="rounded-tl-lg px-4 py-3">Effective</th>
+              <th class="px-4 py-3 text-right">21+ (NLW)</th>
+              <th class="px-4 py-3 text-right">18 to 20</th>
+              <th class="px-4 py-3 text-right">Under 18</th>
+              <th class="rounded-tr-lg px-4 py-3 text-right">Apprentice</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ratesByYear.map((row, i) => (
+              <tr class:list={['border-b border-slate-100', i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50']}>
+                <td class="px-4 py-3 font-medium text-slate-900">{row.year}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">£{row.nlw.toFixed(2)}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">£{row.y18_20.toFixed(2)}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">£{row.u18.toFixed(2)}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">£{row.apprentice.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-500">Source: <a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener" class="text-emerald-600 hover:text-emerald-700 font-semibold">GOV.UK — National Minimum Wage and National Living Wage rates</a>. The NLW has applied from age 21 since April 2024 (23 and over before that).</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
       <h2 class="text-2xl font-bold tracking-tight text-slate-900">National Minimum Wage vs National Living Wage</h2>
       <div class="mt-4 space-y-4 text-sm leading-7 text-slate-600">
         <p>
@@ -135,10 +228,10 @@ const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
   <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
     <div class="grid gap-6 lg:grid-cols-2">
       <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-        <h2 class="text-xl font-bold tracking-tight text-slate-900">When Does Minimum Wage Increase in 2026?</h2>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900">Minimum Wage Increase 2027: New Rates Announced</h2>
         <div class="mt-4 space-y-4 text-sm leading-7 text-slate-600">
-          <p>The new minimum wage rates take effect in <strong>April 2026</strong>. The exact date is typically announced in the Autumn Budget and confirmed by the Low Pay Commission. The rates apply from the first pay period in April.</p>
-          <p>The government usually announces the new rates in late November or December, giving employers several months to adjust payroll before the April implementation date.</p>
+          <p>The next minimum wage increase takes effect on <strong>1 April 2027</strong>. The new rates have been announced: the National Living Wage rises from £12.71 to <strong>£13.21</strong> per hour, the 18–20 rate from £10.85 to <strong>£11.27</strong>, and the under-18 and apprentice rates from £8.00 to <strong>£8.31</strong>.</p>
+          <p>The Low Pay Commission recommends the rates each year and the government announces them in the Autumn, giving employers several months to adjust payroll before the April implementation date.</p>
         </div>
       </div>
       <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
@@ -175,6 +268,12 @@ const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
         </Accordion>
         <Accordion title="What age do you get National Living Wage?">
           <p>You are entitled to the National Living Wage from age 21 and over. Workers aged 18–20 receive the lower NMW rate of £10.85 per hour. Under 18s receive £8.00 per hour.</p>
+        </Accordion>
+        <Accordion title="What will the minimum wage be in April 2027?">
+          <p>From 1 April 2027, the National Living Wage (21+) rises to £13.21 per hour, the 18–20 rate to £11.27, and the under-18 and apprentice rates to £8.31. These rates have been announced and are a 3.9% rise for the NLW.</p>
+        </Accordion>
+        <Accordion title="What are the NMW rates by year?">
+          <p>The National Living Wage (21+) was £11.44 from April 2024, £12.21 from April 2025 and £12.71 from April 2026, rising to £13.21 from April 2027. The 18–20 rate went £8.60 → £10.00 → £10.85 → £11.27 over the same period. See the NMW rates by year table above.</p>
         </Accordion>
       </div>
     </div>
@@ -217,7 +316,7 @@ const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
           </div>
           <div>
             <p class="font-semibold text-slate-900">Last reviewed</p>
-            <p>30 August 2026</p>
+            <p>14 December 2026</p>
           </div>
           <div>
             <p class="font-semibold text-slate-900">Default assumptions</p>
@@ -327,6 +426,22 @@ const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "You are entitled to the National Living Wage from age 21 and over. Workers aged 18-20 receive the lower NMW rate of £10.85 per hour."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What will the minimum wage be in April 2027?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "From 1 April 2027, the National Living Wage (21+) rises to £13.21 per hour, the 18-20 rate to £11.27, and the under-18 and apprentice rates to £8.31."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the NMW rates by year?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The National Living Wage (21+) was £11.44 from April 2024, £12.21 from April 2025, £12.71 from April 2026 and £13.21 from April 2027. The 18-20 rate went £8.60, £10.00, £10.85, £11.27 over the same period."
       }
     }
   ]
