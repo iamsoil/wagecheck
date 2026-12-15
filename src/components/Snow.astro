@@ -1,0 +1,62 @@
+---
+// Decorative CSS-only snowfall for hero sections. Self-disables outside
+// mid-December to early January (build-time check) and for users with
+// reduced-motion preference. Zero JS, zero images, no layout shift.
+const now = new Date();
+const m = now.getMonth(); // 0 = Jan, 11 = Dec
+const d = now.getDate();
+const isFestive = (m === 11 && d >= 10) || (m === 0 && d <= 6);
+---
+
+{isFestive && (
+  <div class="snow-layer" aria-hidden="true">
+    <div class="snow snow-1"></div>
+    <div class="snow snow-2"></div>
+    <div class="snow snow-3"></div>
+  </div>
+)}
+
+<style>
+  .snow-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .snow {
+    position: absolute;
+    top: -10vh;
+    inset-inline: 0;
+    height: 110%;
+    background-repeat: repeat;
+    background-image: radial-gradient(2px 2px at 20px 30px, rgba(148, 163, 184, 0.55) 50%, transparent 51%),
+      radial-gradient(2px 2px at 120px 90px, rgba(148, 163, 184, 0.4) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 70px 150px, rgba(148, 163, 184, 0.5) 50%, transparent 51%);
+    animation: snow-fall linear infinite;
+    will-change: transform;
+  }
+  .snow-1 {
+    background-size: 180px 180px;
+    animation-duration: 11s;
+  }
+  .snow-2 {
+    background-size: 260px 260px;
+    animation-duration: 17s;
+    animation-delay: -6s;
+    opacity: 0.7;
+  }
+  .snow-3 {
+    background-size: 340px 340px;
+    animation-duration: 24s;
+    animation-delay: -13s;
+    opacity: 0.45;
+  }
+  @keyframes snow-fall {
+    from { transform: translate3d(0, -10vh, 0); }
+    to { transform: translate3d(-30px, 110%, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snow { animation: none; opacity: 0; }
+  }
+</style>

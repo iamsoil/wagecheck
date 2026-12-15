@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Snow from '../components/Snow.astro';
 
 const allCalcs = [
   { name: 'Salary Calculator', desc: 'Annual to monthly, weekly, daily take-home', href: '/salary-calculator', category: 'Pay & Income' },
@@ -92,7 +93,8 @@ const faqItems = [
 >
   <!-- ═══════ HERO: ANIMATED CAROUSEL ═══════ -->
     <section class="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-lime-50 py-6 sm:py-8 lg:py-10" data-hero-carousel>
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Snow />
+      <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <div class="text-center lg:text-left">
             <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700 hero-eyebrow mb-2 sm:mb-3" data-hero-eyebrow>Free UK calculators</p>
