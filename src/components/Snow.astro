@@ -30,31 +30,37 @@ const isFestive = (m === 11 && d >= 10) || (m === 0 && d <= 6);
     inset-inline: 0;
     height: 110%;
     background-repeat: repeat;
-    background-image: radial-gradient(2px 2px at 20px 30px, rgba(148, 163, 184, 0.55) 50%, transparent 51%),
-      radial-gradient(2px 2px at 120px 90px, rgba(148, 163, 184, 0.4) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 70px 150px, rgba(148, 163, 184, 0.5) 50%, transparent 51%);
+    background-image: radial-gradient(3px 3px at 20px 30px, rgba(255, 255, 255, 0.95) 50%, transparent 51%),
+      radial-gradient(2.5px 2.5px at 120px 90px, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+      radial-gradient(3.5px 3.5px at 70px 150px, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
+      radial-gradient(2px 2px at 160px 60px, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+      /* soft dark halos behind each flake so white shows on the pale hero */
+      radial-gradient(4.5px 4.5px at 20px 30px, rgba(6, 78, 59, 0.14) 50%, transparent 60%),
+      radial-gradient(4px 4px at 120px 90px, rgba(6, 78, 59, 0.12) 50%, transparent 60%),
+      radial-gradient(5px 5px at 70px 150px, rgba(6, 78, 59, 0.14) 50%, transparent 60%),
+      radial-gradient(3.5px 3.5px at 160px 60px, rgba(6, 78, 59, 0.12) 50%, transparent 60%);
     animation: snow-fall linear infinite;
     will-change: transform;
   }
   .snow-1 {
-    background-size: 180px 180px;
-    animation-duration: 11s;
+    background-size: 170px 170px;
+    animation-duration: 26s;
   }
   .snow-2 {
-    background-size: 260px 260px;
-    animation-duration: 17s;
-    animation-delay: -6s;
-    opacity: 0.7;
+    background-size: 250px 250px;
+    animation-duration: 38s;
+    animation-delay: -14s;
+    opacity: 0.85;
   }
   .snow-3 {
-    background-size: 340px 340px;
-    animation-duration: 24s;
-    animation-delay: -13s;
-    opacity: 0.45;
+    background-size: 330px 330px;
+    animation-duration: 52s;
+    animation-delay: -30s;
+    opacity: 0.65;
   }
   @keyframes snow-fall {
     from { transform: translate3d(0, -10vh, 0); }
-    to { transform: translate3d(-30px, 110%, 0); }
+    to { transform: translate3d(-40px, 110%, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
     .snow { animation: none; opacity: 0; }
