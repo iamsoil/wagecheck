@@ -10,23 +10,20 @@ const isFestive = (m === 11 && d >= 10) || (m === 0 && d <= 6);
 
 {isFestive && (
   <div class="snow-layer" aria-hidden="true">
-    <div class="snow snow-1"></div>
-    <div class="snow snow-2"></div>
-    <div class="snow snow-3"></div>
     <div class="snow-crystals">
       {[
-        { g: '❄', left: 4, size: 28, dur: 48, delay: 0, o: 0.9 },
-        { g: '❅', left: 14, size: 20, dur: 62, delay: -18, o: 0.7 },
-        { g: '❆', left: 24, size: 24, dur: 54, delay: -33, o: 0.8 },
-        { g: '❄', left: 33, size: 16, dur: 68, delay: -9, o: 0.6 },
-        { g: '❅', left: 42, size: 30, dur: 51, delay: -25, o: 0.85 },
-        { g: '❆', left: 52, size: 18, dur: 65, delay: -41, o: 0.65 },
-        { g: '❄', left: 61, size: 25, dur: 57, delay: -4, o: 0.8 },
-        { g: '❅', left: 70, size: 20, dur: 61, delay: -29, o: 0.7 },
-        { g: '❆', left: 79, size: 27, dur: 49, delay: -14, o: 0.9 },
-        { g: '❄', left: 88, size: 16, dur: 70, delay: -37, o: 0.6 },
-        { g: '❅', left: 95, size: 22, dur: 59, delay: -22, o: 0.75 },
-        { g: '❆', left: 8, size: 14, dur: 73, delay: -50, o: 0.5 },
+        { g: '❄', left: 4, size: 36, dur: 52, delay: 0, o: 0.9 },
+        { g: '❅', left: 14, size: 28, dur: 66, delay: -18, o: 0.7 },
+        { g: '❆', left: 24, size: 32, dur: 58, delay: -33, o: 0.8 },
+        { g: '❄', left: 33, size: 22, dur: 72, delay: -9, o: 0.6 },
+        { g: '❅', left: 42, size: 38, dur: 55, delay: -25, o: 0.85 },
+        { g: '❆', left: 52, size: 24, dur: 69, delay: -41, o: 0.65 },
+        { g: '❄', left: 61, size: 30, dur: 61, delay: -4, o: 0.8 },
+        { g: '❅', left: 70, size: 26, dur: 65, delay: -29, o: 0.7 },
+        { g: '❆', left: 79, size: 34, dur: 53, delay: -14, o: 0.9 },
+        { g: '❄', left: 88, size: 20, dur: 74, delay: -37, o: 0.6 },
+        { g: '❅', left: 95, size: 28, dur: 63, delay: -22, o: 0.75 },
+        { g: '❆', left: 8, size: 18, dur: 77, delay: -50, o: 0.5 },
       ].map((f) => (
         <span
           class="crystal"
@@ -45,44 +42,6 @@ const isFestive = (m === 11 && d >= 10) || (m === 0 && d <= 6);
     overflow: hidden;
     pointer-events: none;
     z-index: 0;
-  }
-  .snow {
-    position: absolute;
-    top: -10vh;
-    inset-inline: 0;
-    height: 110%;
-    background-repeat: repeat;
-    background-image: radial-gradient(3px 3px at 20px 30px, rgba(255, 255, 255, 0.95) 50%, transparent 51%),
-      radial-gradient(2.5px 2.5px at 120px 90px, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-      radial-gradient(3.5px 3.5px at 70px 150px, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
-      radial-gradient(2px 2px at 160px 60px, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-      /* soft dark halos behind each flake so white shows on the pale hero */
-      radial-gradient(4.5px 4.5px at 20px 30px, rgba(6, 78, 59, 0.14) 50%, transparent 60%),
-      radial-gradient(4px 4px at 120px 90px, rgba(6, 78, 59, 0.12) 50%, transparent 60%),
-      radial-gradient(5px 5px at 70px 150px, rgba(6, 78, 59, 0.14) 50%, transparent 60%),
-      radial-gradient(3.5px 3.5px at 160px 60px, rgba(6, 78, 59, 0.12) 50%, transparent 60%);
-    animation: snow-fall linear infinite;
-    will-change: transform;
-  }
-  .snow-1 {
-    background-size: 170px 170px;
-    animation-duration: 26s;
-  }
-  .snow-2 {
-    background-size: 250px 250px;
-    animation-duration: 38s;
-    animation-delay: -14s;
-    opacity: 0.85;
-  }
-  .snow-3 {
-    background-size: 330px 330px;
-    animation-duration: 52s;
-    animation-delay: -30s;
-    opacity: 0.65;
-  }
-  @keyframes snow-fall {
-    from { transform: translate3d(0, -10vh, 0); }
-    to { transform: translate3d(-40px, 110%, 0); }
   }
   .snow-crystals {
     position: absolute;
@@ -107,6 +66,6 @@ const isFestive = (m === 11 && d >= 10) || (m === 0 && d <= 6);
     100% { transform: translate3d(-6px, 112vh, 0) rotate(360deg); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .snow, .crystal { animation: none; opacity: 0; }
+    .crystal { animation: none; opacity: 0; }
   }
 </style>
