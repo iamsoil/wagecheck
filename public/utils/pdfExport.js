@@ -1,65 +1,35 @@
 // PDF Export — browser-compatible version using CDN dependencies
 // This file is served from /utils/pdfExport.js and loaded dynamically in the browser
 
-// Load jsPDF and jspdf-autotable from CDN if not already loaded
-(function loadDependencies() {
-  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.autoTable) return Promise.resolve();
-  
-  const scripts = [
-    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
-    'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
-  ];
-  
-  return Promise.all(scripts.map(src => new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) return resolve();
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = reject;
-    document.head.appendChild(script);
-  })));
-})();
+// Dependency loading helper.
+// Each CDN script gets ONE promise stored on first request; every caller awaits
+// the same promise, so nobody proceeds before the scripts have actually loaded.
+const CDN_SCRIPTS = [
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
+];
+const _scriptPromises = new Map();
 
-// Load jsPDF and jspdf-autotable from CDN if not already loaded
-(function loadDependencies() {
-  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.autoTable) return Promise.resolve();
-  
-  const scripts = [
-    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
-    'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
-  ];
-  
-  return Promise.all(scripts.map(src => new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) return resolve();
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = reject;
-    document.head.appendChild(script);
-  })));
-})();
-
-// Dependency loading helper
-let _depsReady = null;
-function depsReady() {
-  if (!_depsReady) {
-    _depsReady = (async () => {
-      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.autoTable) return;
-      const scripts = [
-        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
-        'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'
-      ];
-      await Promise.all(scripts.map(src => new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) return resolve();
-        const script = document.createElement('script');
-        script.src = src;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      })));
-    })();
+function loadScript(src) {
+  if (!_scriptPromises.has(src)) {
+    _scriptPromises.set(src, new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false; // jsPDF must load before the autotable plugin
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`Failed to load PDF library: ${src}`));
+      document.head.appendChild(script);
+    }));
   }
-  return _depsReady;
+  return _scriptPromises.get(src);
+}
+
+async function depsReady() {
+  if (window.jspdf && window.jspdf.jsPDF) return;
+  await Promise.all(CDN_SCRIPTS.map(loadScript));
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    throw new Error('PDF library loaded but window.jspdf is unavailable');
+  }
 }
 
 // Exact brand colors from the site (tailwind emerald palette)
