@@ -1,7 +1,7 @@
 ---
-// Decorative CSS-only snowfall for hero sections. Self-disables outside
-// mid-December to early January (build-time check) and for users with
-// reduced-motion preference. Zero JS, zero images, no layout shift.
+// Decorative video snowfall overlay for hero sections.
+// Self-disables outside mid-December to early January (build-time check)
+// and for users with reduced-motion preference.
 const now = new Date();
 const m = now.getMonth(); // 0 = Jan, 11 = Dec
 const d = now.getDate();
@@ -9,63 +9,36 @@ const isFestive = (m === 11 && d >= 10) || (m === 0 && d <= 6);
 ---
 
 {isFestive && (
-  <div class="snow-layer" aria-hidden="true">
-    <div class="snow-crystals">
-      {[
-        { g: '❄', left: 4, size: 36, dur: 52, delay: 0, o: 0.9 },
-        { g: '❅', left: 14, size: 28, dur: 66, delay: -18, o: 0.7 },
-        { g: '❆', left: 24, size: 32, dur: 58, delay: -33, o: 0.8 },
-        { g: '❄', left: 33, size: 22, dur: 72, delay: -9, o: 0.6 },
-        { g: '❅', left: 42, size: 38, dur: 55, delay: -25, o: 0.85 },
-        { g: '❆', left: 52, size: 24, dur: 69, delay: -41, o: 0.65 },
-        { g: '❄', left: 61, size: 30, dur: 61, delay: -4, o: 0.8 },
-        { g: '❅', left: 70, size: 26, dur: 65, delay: -29, o: 0.7 },
-        { g: '❆', left: 79, size: 34, dur: 53, delay: -14, o: 0.9 },
-        { g: '❄', left: 88, size: 20, dur: 74, delay: -37, o: 0.6 },
-        { g: '❅', left: 95, size: 28, dur: 63, delay: -22, o: 0.75 },
-        { g: '❆', left: 8, size: 18, dur: 77, delay: -50, o: 0.5 },
-      ].map((f) => (
-        <span
-          class="crystal"
-          style={`left:${f.left}%; font-size:${f.size}px; animation-duration:${f.dur}s; animation-delay:${f.delay}s; opacity:${f.o};`}
-          set:html={f.g}
-        />
-      ))}
-    </div>
+  <div class="snow-video" aria-hidden="true">
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      poster="/snow-poster.jpg"
+      preload="metadata"
+    >
+      <source src="/snow-overlay.webm" type="video/webm" />
+      <source src="/snow-overlay.mp4" type="video/mp4" />
+    </video>
   </div>
 )}
 
 <style>
-  .snow-layer {
+  .snow-video {
     position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
     z-index: 0;
   }
-  .snow-crystals {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .crystal {
-    position: absolute;
-    top: -5%;
-    color: #ffffff;
-    animation: crystal-fall linear infinite;
-    will-change: transform;
-    line-height: 1;
-  }
-  @keyframes crystal-fall {
-    0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
-    25% { transform: translate3d(14px, 22vh, 0) rotate(90deg); }
-    50% { transform: translate3d(-10px, 52vh, 0) rotate(180deg); }
-    75% { transform: translate3d(12px, 82vh, 0) rotate(270deg); }
-    100% { transform: translate3d(-6px, 112vh, 0) rotate(360deg); }
+  .snow-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.6;
   }
   @media (prefers-reduced-motion: reduce) {
-    .crystal { animation: none; opacity: 0; }
+    .snow-video { display: none; }
   }
 </style>
