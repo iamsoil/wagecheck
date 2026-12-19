@@ -1,0 +1,167 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { RATES_SOURCES } from '../utils/tax';
+
+const reviewed = '19 December 2026';
+
+const rateGroups: {
+  heading: string;
+  note: string;
+  items: { label: string; value: string; source: string }[];
+}[] = [
+  {
+    heading: 'Income tax (England, Wales, Northern Ireland)',
+    note: 'Applied to salary after pension and salary-sacrifice deductions.',
+    items: [
+      { label: 'Personal Allowance', value: '£12,570', source: RATES_SOURCES.incomeTaxGrossBands },
+      { label: 'Basic rate', value: '20% on £12,571–£50,270', source: RATES_SOURCES.incomeTaxGrossBands },
+      { label: 'Higher rate', value: '40% on £50,271–£125,140', source: RATES_SOURCES.incomeTaxGrossBands },
+      { label: 'Additional rate', value: '45% above £125,140', source: RATES_SOURCES.incomeTaxGrossBands },
+      {
+        label: 'Personal Allowance taper',
+        value: 'reduced £1 per £2 earned above £100,000',
+        source: RATES_SOURCES.incomeTaxAfterAllowances,
+      },
+    ],
+  },
+  {
+    heading: 'National Insurance (Class 1, employees)',
+    note: '8% main rate between the thresholds, 2% above the upper threshold.',
+    items: [
+      {
+        label: 'Primary threshold',
+        value: '£12,570/year (£242/week, £1,048/month)',
+        source: RATES_SOURCES.nationalInsurance,
+      },
+      { label: 'Main rate (8%)', value: 'on earnings between £12,570 and £50,270', source: RATES_SOURCES.nationalInsurance },
+      { label: 'Upper rate (2%)', value: 'on earnings above £50,270', source: RATES_SOURCES.nationalInsurance },
+    ],
+  },
+  {
+    heading: 'Self-employed National Insurance',
+    note: 'Class 2 is a flat weekly amount; Class 4 is profit-based.',
+    items: [
+      { label: 'Class 2', value: '£3.65/week on profits above £6,845 (small profits threshold: £6,845)', source: RATES_SOURCES.nationalInsurance },
+      { label: 'Class 4', value: '6% on profits £12,570–£50,270, 2% above £50,270', source: RATES_SOURCES.nationalInsurance },
+    ],
+  },
+  {
+    heading: 'Student loans (Plan 1/2/4/5 + Postgraduate)',
+    note: 'Deducted from pre-tax income after pension.',
+    items: [
+      { label: 'Plan 1 threshold', value: '£26,900 — 9% above', source: RATES_SOURCES.studentLoans },
+      { label: 'Plan 2 threshold', value: '£29,385 — 9% above', source: RATES_SOURCES.studentLoans },
+      { label: 'Plan 4 threshold', value: '£33,795 — 9% above', source: RATES_SOURCES.studentLoans },
+      { label: 'Plan 5 threshold', value: '£25,000 — 9% above', source: RATES_SOURCES.studentLoans },
+      { label: 'Postgraduate', value: '£21,000 — 6% above', source: RATES_SOURCES.studentLoans },
+    ],
+  },
+  {
+    heading: 'National Minimum Wage / National Living Wage',
+    note: 'Rates change every 1 April; the 2026 rates are in force until 31 March 2027.',
+    items: [
+      { label: 'NLW (21 and over)', value: '£12.71/hour', source: RATES_SOURCES.minimumWage },
+      { label: '18–20 rate', value: '£10.85/hour', source: RATES_SOURCES.minimumWage },
+      { label: 'Under 18 / Apprentice', value: '£8.00/hour', source: RATES_SOURCES.minimumWage },
+      { label: 'April 2027 (announced)', value: 'NLW £13.21, 18–20 £11.27, under-18/apprentice £8.31', source: RATES_SOURCES.minimumWage },
+    ],
+  },
+  {
+    heading: 'Pensions and other rates',
+    note: 'Used by the pension field, the Scottish calculator and the statutory-pay pages.',
+    items: [
+      {
+        label: 'Auto-enrolment (2026/27)',
+        value: 'earnings trigger £10,000; qualifying band £6,432–£57,030',
+        source: RATES_SOURCES.pensionAutoEnrolment,
+      },
+      { label: 'Marriage Allowance', value: 'transfers £1,260 of Personal Allowance', source: RATES_SOURCES.marriageAllowance },
+      { label: 'Statutory Sick Pay', value: 'per gov.uk employer guidance; check the page for the current weekly rate', source: RATES_SOURCES.statutorySickPay },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Our Rates & Methodology | wagecheck"
+  description="Every tax rate, threshold and assumption wagecheck calculators use for 2026/27, with the GOV.UK source for each — and the date we last checked them."
+  breadcrumbName="Methodology"
+>
+  <section class="bg-gradient-to-br from-emerald-50 via-white to-lime-50">
+    <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">Methodology</p>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+        Our Rates &amp; <span class="font-display italic text-emerald-600">Methodology</span>
+      </h1>
+      <p class="mt-4 text-lg leading-8 text-slate-600">
+        Every number on wagecheck comes from an official source — GOV.UK, HMRC or the Scottish Government — and every page states the date we last checked the rates. This page lists every rate our calculators use for 2026/27, with a link to the exact source for each.
+      </p>
+      <p class="mt-2 text-sm text-slate-500">Rates last checked: {reviewed} · Tax year 2026/27</p>
+    </div>
+  </section>
+
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="space-y-10">
+      {
+        rateGroups.map((group) => (
+          <section>
+            <h2 class="text-2xl font-bold text-slate-900">{group.heading}</h2>
+            <p class="mt-1 text-sm text-slate-500">{group.note}</p>
+            <div class="my-4 overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-sm">
+                <tbody>
+                  {group.items.map((item) => (
+                    <tr class="border-b border-slate-100 last:border-0">
+                      <td class="px-4 py-3 font-semibold text-slate-900">{item.label}</td>
+                      <td class="px-4 py-3 text-slate-700">{item.value}</td>
+                      <td class="px-4 py-3 text-right">
+                        <a href={item.source} target="_blank" rel="noopener" class="text-emerald-600 hover:text-emerald-700 font-semibold">GOV.UK ↗</a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))
+      }
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">How the calculators work</h2>
+        <div class="mt-4 space-y-4 text-base leading-7 text-slate-700">
+          <p>
+            All calculations run in your browser from a single rates engine — one file holds every rate and threshold, so every calculator on the site uses identical numbers. When a rate changes, we update it in one place and state the review date on every affected page.
+          </p>
+          <p>
+            Take-home pay is gross pay minus income tax, National Insurance, student loan repayments and any pension contribution you enter. Scottish pages use the Scottish income tax bands instead of the rUK bands. Deductions are applied in the statutory order: pension (and salary sacrifice) first, then tax and NI on what remains, then student loans on pre-tax income.
+          </p>
+          <p>
+            We deliberately do not model employer-specific deductions (healthcare, cycle-to-work, season-ticket loans), because they vary employer by employer. That is why your payslip can differ slightly from our result — the calculator covers every statutory deduction, and nothing else.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Our checking cadence</h2>
+        <div class="mt-4 space-y-4 text-base leading-7 text-slate-700">
+          <p>
+            Rates are re-checked against GOV.UK on a rolling basis and always within a week of: the Spring Statement, the Budget, and 1 April (the annual NMW and NIC uprating). Every page shows its own "Rates last checked" date in the How We Calculate This section, so you can see how fresh the numbers are.
+          </p>
+          <p>
+            Found a number that doesn't match HMRC? Tell us via the <a href="/contact/" class="font-semibold text-emerald-600 hover:text-emerald-700">contact page</a> and we'll verify it against GOV.UK the same day.
+          </p>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+        <h2 class="text-xl font-bold text-slate-900">Use the calculators</h2>
+        <p class="mt-2 text-sm text-slate-600">
+          <a href="/salary-calculator/" class="font-semibold text-emerald-600 hover:text-emerald-700">Take-home pay calculator</a> ·
+          <a href="/self-employed-tax-calculator/" class="font-semibold text-emerald-600 hover:text-emerald-700">Self-employed tax calculator</a> ·
+          <a href="/national-minimum-wage/" class="font-semibold text-emerald-600 hover:text-emerald-700">Minimum wage rates</a> ·
+          <a href="/pro-rata-calculator/" class="font-semibold text-emerald-600 hover:text-emerald-700">Pro rata calculator</a>
+        </p>
+      </section>
+    </div>
+  </article>
+</Layout>

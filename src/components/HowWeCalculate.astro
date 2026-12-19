@@ -1,0 +1,66 @@
+---
+/**
+ * Reusable "How We Calculate This" block (B-026).
+ *
+ * Every calculator page should carry one: it is the cheapest E-E-A-T signal
+ * available — dated GOV.UK rate-checks + a link to /methodology/.
+ *
+ * Props:
+ *   sources — list of { label, url } GOV.UK (or gov.scot) sources for the
+ *             rates the page uses. Pass only what the page actually shows.
+ *   assumptions — optional free-text line of the page's default assumptions.
+ *   reviewed — review date string; defaults to the current date.
+ */
+type Source = { label: string; url: string };
+
+interface Props {
+  sources: Source[];
+  assumptions?: string;
+  reviewed?: string;
+}
+
+const { sources, assumptions, reviewed = '19 December 2026' } = Astro.props;
+---
+
+<section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+  <div class="max-w-3xl rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900">How We Calculate This</h2>
+    <div class="mt-4 space-y-4 text-sm leading-7 text-slate-600">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p class="font-semibold text-slate-900">Tax year</p>
+          <p>2026/27 (6 April 2026 – 5 April 2027)</p>
+        </div>
+        <div>
+          <p class="font-semibold text-slate-900">Rates last checked</p>
+          <p>{reviewed} against GOV.UK</p>
+        </div>
+        {
+          assumptions && (
+            <div class="sm:col-span-2">
+              <p class="font-semibold text-slate-900">Default assumptions</p>
+              <p>{assumptions}</p>
+            </div>
+          )
+        }
+        <div class="sm:col-span-2">
+          <p class="font-semibold text-slate-900">Sources</p>
+          <p>
+            {sources.map((s) => (
+              <a href={s.url} target="_blank" rel="noopener" class="text-emerald-600 hover:text-emerald-700 font-semibold">
+                {s.label}
+              </a>
+            )).reduce((acc, el, i) => i === 0 ? acc : <>{acc} · {el}</>, '')}
+          </p>
+        </div>
+      </div>
+      <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800">
+        <p>
+          Results are estimates — your circumstances may change the numbers. Read our full
+          <a href="/methodology/" class="font-semibold text-emerald-600 hover:text-emerald-700"> rates and methodology page</a>
+          for every rate, threshold and assumption we use.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

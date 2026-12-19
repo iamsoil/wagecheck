@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import HowWeCalculate from '../components/HowWeCalculate.astro';
 import CalculatorHero from '../components/CalculatorHero.astro';
 import AnimatedNumber from '../components/AnimatedNumber.astro';
 import CalculatorInput from '../components/CalculatorInput.astro';
@@ -69,8 +70,8 @@ const initialShareRows = [
 ---
 
 <Layout
-  title="Pro Rata Salary Calculator UK 2026/27 | Wagecheck"
-  description="Use our free pro rata salary calculator to work out your part-time pay for 2026/27. See take-home pay after tax, NI, pension and student loans."
+  title="Pro Rata Calculator UK: Part-Time Salary & Take-Home Pay 2026/27 | Wagecheck"
+  description="Free UK pro rata calculator: enter a full-time salary and your hours or days to get part-time pay, monthly take-home after tax, NI and pension, plus holiday entitlement."
 >
   <CalculatorHero
     category="Pro-rata calculator"
@@ -787,4 +788,11 @@ const initialShareRows = [
       });
     });
   </script>
+
+  <HowWeCalculate
+    assumptions="Full-time salary scaled by your hours/days"
+    sources={[
+      { label: "GOV.UK — Income Tax rates and allowances", url: "https://www.gov.uk/income-tax-rates/current-rates-and-allowances" },
+    ]}
+  />
 </Layout>

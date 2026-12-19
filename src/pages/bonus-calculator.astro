@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import HowWeCalculate from '../components/HowWeCalculate.astro';
 import CalculatorHero from '../components/CalculatorHero.astro';
 import CalculatorInput from '../components/CalculatorInput.astro';
 import Accordion from '../components/Accordion.astro';
@@ -421,4 +422,11 @@ const initialOffset = CIRCUMFERENCE - (initialPct / 100) * CIRCUMFERENCE;
       });
     });
   </script>
+
+  <HowWeCalculate
+    assumptions="Bonus taxed at your marginal rate; pension 5%"
+    sources={[
+      { label: "GOV.UK — Income Tax rates and allowances", url: "https://www.gov.uk/income-tax-rates/current-rates-and-allowances" },
+    ]}
+  />
 </Layout>

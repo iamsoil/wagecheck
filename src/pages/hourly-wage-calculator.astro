@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import HowWeCalculate from '../components/HowWeCalculate.astro';
 import CalculatorHero from '../components/CalculatorHero.astro';
 import AnimatedNumber from '../components/AnimatedNumber.astro';
 import CalculatorInput from '../components/CalculatorInput.astro';
@@ -744,4 +745,11 @@ const initialShareRows = [
       });
     });
   </script>
+
+  <HowWeCalculate
+    assumptions="37.5 hours/week default; tax code 1257L"
+    sources={[
+      { label: "GOV.UK — Income Tax rates and allowances", url: "https://www.gov.uk/income-tax-rates/current-rates-and-allowances" },
+    ]}
+  />
 </Layout>

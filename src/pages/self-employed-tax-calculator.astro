@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import HowWeCalculate from '../components/HowWeCalculate.astro';
 import CalculatorHero from '../components/CalculatorHero.astro';
 import Accordion from '../components/Accordion.astro';
 import AffiliateSection from '../components/AffiliateSection.astro';
@@ -504,4 +505,11 @@ const d = calc(defaultProfit, defaultExpenses);
       recompute();
     });
   </script>
+
+  <HowWeCalculate
+    assumptions="No pension field; expenses deducted before tax"
+    sources={[
+      { label: "GOV.UK — Income Tax rates and allowances", url: "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions" },
+    ]}
+  />
 </Layout>
