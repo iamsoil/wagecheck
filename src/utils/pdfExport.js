@@ -1,4 +1,4 @@
-import { jsPDF } from 'jspdf';
+import { jsPDF, ShadingPattern } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 // Exact brand colors from the site (tailwind emerald palette)
@@ -16,17 +16,36 @@ const WHITE = [255, 255, 255];
 
 const PAGE_W = 210;  // A4 width in mm
 const MARGIN = 16;
+const HEADER_H = 42; // header band height in mm
 
 function addHeader(doc, title, subtitle) {
   const w = PAGE_W;
 
-  // Gradient-like header: three horizontal bands (simulated gradient)
-  doc.setFillColor(...EMERALD_700);
-  doc.rect(0, 0, w, 14, 'F');
-  doc.setFillColor(...EMERALD_600);
-  doc.rect(0, 14, w, 14, 'F');
-  doc.setFillColor(...EMERALD_50);
-  doc.rect(0, 28, w, 14, 'F');
+  // Brand header: true vertical gradient (emerald 700 → 600) via jsPDF's axial
+  // ShadingPattern. Falls back to solid brand green if the gradient API is unavailable.
+  let gradientFilled = false;
+  try {
+    if (typeof ShadingPattern === 'function') {
+      doc.advancedAPI(d => {
+        d.addShadingPattern('wcHeaderGradient', new ShadingPattern('axial',
+          [0, 0, 0, HEADER_H], // vertical: top of header → bottom
+          [
+            { offset: 0, color: EMERALD_700 },
+            { offset: 1, color: EMERALD_600 },
+          ]
+        ));
+        d.rect(0, 0, w, HEADER_H);
+        d.fill({ key: 'wcHeaderGradient', matrix: d.Matrix(1, 0, 0, 1, 0, 0) });
+      });
+      gradientFilled = true;
+    }
+  } catch (e) {
+    gradientFilled = false;
+  }
+  if (!gradientFilled) {
+    doc.setFillColor(...EMERALD_600);
+    doc.rect(0, 0, w, HEADER_H, 'F');
+  }
 
   // Logo/brand text
   doc.setTextColor(...WHITE);
