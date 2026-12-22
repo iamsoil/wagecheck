@@ -10,21 +10,19 @@ import '@fontsource/geist/700.css';
 import '@fontsource/cal-sans/400.css';
 
 // Single source of truth for the hero carousel: the page script reads the
-// title/subtitle, the HeroCTAs island reads the cta/href.
+// eyebrow/title/subtitle, the HeroCTAs island reads the cta/href.
 const heroSlides = [
-  { title: 'Salary Calculator 2026/27', subtitle: 'Calculate your exact take-home pay, tax, NI and pension.', cta: 'Calculate', href: '/salary-calculator/' },
-  { title: 'Hourly Wage Calculator', subtitle: 'Convert hourly to salary or annual to hourly rate.', cta: 'Convert', href: '/hourly-wage-calculator/' },
-  { title: 'National Minimum Wage', subtitle: 'Check 2026/27 rates by age and see your take-home pay.', cta: 'Check Rates', href: '/national-minimum-wage/' },
-  { title: 'Self-Employed Tax Calculator', subtitle: 'Work out income tax, Class 2 & 4 NICs for 2026/27.', cta: 'Calculate Tax', href: '/self-employed-tax-calculator/' },
+  { eyebrow: 'Salary calculator', title: 'Know exactly what you take home', subtitle: 'Free UK salary, tax and stamp duty calculators. No signup, no spam — just accurate numbers.', cta: 'Salary Calculator', href: '/salary-calculator/' },
+  { eyebrow: 'Hourly wage calculator', title: 'Your hourly rate, in real money', subtitle: 'Convert hourly to salary and back. See take-home after tax and NI, to the pound.', cta: 'Hourly Wage', href: '/hourly-wage-calculator/' },
+  { eyebrow: 'National minimum wage', title: 'The 2026/27 rates, checked', subtitle: 'Every minimum wage rate for every age band — and what it means for your payslip.', cta: 'Check Rates', href: '/national-minimum-wage/' },
+  { eyebrow: 'Self-employed tax calculator', title: 'Tax without the headache', subtitle: 'Income tax and Class 2 & 4 NICs worked out for sole traders. No signup, just numbers.', cta: 'Calculate Tax', href: '/self-employed-tax-calculator/' },
 ];
 
 const popularCalcs = [
-  { href: '/salary-calculator/', label: 'Salary Calculator', sub: 'Take-Home Pay', icon: 'pound' },
-  { href: '/hourly-wage-calculator/', label: 'Hourly Wage', sub: 'Hourly ↔ Salary', icon: 'clock' },
-  { href: '/national-minimum-wage/', label: 'Minimum Wage', sub: '2026 Rates', icon: 'shield' },
-  { href: '/stamp-duty-calculator/', label: 'Stamp Duty', sub: 'Property Tax', icon: 'home' },
-  { href: '/self-employed-tax-calculator/', label: 'Self-Employed Tax', sub: 'Sole Trader', icon: 'briefcase' },
-  { href: '/pro-rata-calculator/', label: 'Pro-Rata Calculator', sub: 'Part-Time Pay', icon: 'refresh' },
+  { category: 'Pay & Income', label: 'Salary Calculator', desc: 'Annual to monthly, weekly, daily take-home.', href: '/salary-calculator/' },
+  { category: 'Pay & Income', label: 'Hourly Wage', desc: 'Convert hourly rate to salary.', href: '/hourly-wage-calculator/' },
+  { category: 'Property', label: 'Stamp Duty', desc: 'SDLT on your property purchase.', href: '/stamp-duty-calculator/' },
+  { category: 'Self-Employed', label: 'Self-Employed Tax', desc: 'Income tax, Class 2 & 4 NICs.', href: '/self-employed-tax-calculator/' },
 ];
 
 const allCalcs = [
@@ -121,12 +119,12 @@ const faqItems = [
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <div class="text-center lg:text-left">
-            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700 hero-eyebrow mb-2 sm:mb-3" data-hero-eyebrow>Free UK calculators</p>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl leading-tight hero-title mt-1 sm:mt-2" style="font-family: 'Cal Sans', 'Geist', ui-sans-serif, sans-serif;" data-hero-title>
-              UK Salary &amp; Tax <span class="italic text-emerald-600">Calculators</span>
+            <p class="text-sm font-semibold uppercase tracking-widest text-emerald-600 hero-eyebrow mb-2 sm:mb-3" data-hero-eyebrow>Salary calculator</p>
+            <h1 class="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.08] hero-title mt-4 sm:mt-5" style="font-family: 'Cal Sans', 'Geist', ui-sans-serif, sans-serif;" data-hero-title>
+              Know exactly what you take home
             </h1>
-            <p class="mx-auto max-w-xl text-sm text-slate-500 sm:text-base lg:mx-0 hero-subtitle mt-2 sm:mt-3" data-hero-subtitle>
-              Find your take-home pay after tax, NI and pension. All calculators use 2026/27 HMRC rates.
+            <p class="mx-auto max-w-xl text-base text-slate-500 sm:text-lg lg:mx-0 hero-subtitle mt-5" data-hero-subtitle>
+              Free UK salary, tax and stamp duty calculators. No signup, no spam — just accurate numbers.
             </p>
             <div class="hero-cta-group mt-3 sm:mt-4">
               <HeroCTAs client:load slides={heroSlides} />
@@ -269,15 +267,7 @@ const faqItems = [
       function goTo(index) {
         current = index;
         const s = slides[current];
-        if (eyebrowEl) {
-          const eyebrows = [
-            'Free UK calculators',
-            'Hourly & salary',
-            '2026 rates',
-            'Self-employed tax',
-          ];
-          eyebrowEl.textContent = eyebrows[current];
-        }
+        if (eyebrowEl) eyebrowEl.textContent = s.eyebrow;
         if (titleEl) titleEl.textContent = s.title;
         if (subtitleEl) subtitleEl.textContent = s.subtitle;
         // The glass CTA island listens for this and swaps its label + href.
