@@ -35,7 +35,7 @@ export default function HeroCTAs({ slides }: { slides: HeroSlide[] }) {
         pendingLabel="Opening…"
         successLabel="Opened ✓"
         resetKey={active}
-        onAction={() => Promise.resolve()}
+        onAction={() => new Promise((resolve) => window.setTimeout(resolve, 900))}
         sweep={{
           change: () => window.location.assign(slide.href),
           from: 'center',
