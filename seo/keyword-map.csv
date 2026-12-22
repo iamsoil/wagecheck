@@ -1,0 +1,12 @@
+query,intent,target URL,status,position,impressions (6mo),notes
+minimum wage monthly,calculator,/national-minimum-wage/,live,8.6,222,#1 striking-distance; CTR 0.9% — title/H1 refresh
+minimum wage salary,calculator,/national-minimum-wage/,live,14.8,56,striking distance
+minimum wage 2026 after tax and ni,calculator,/national-minimum-wage/,live,9.3,3,small but converting intent
+bonus tax calculator,calculator,/bonus-calculator/,live,27.2,29,page exists; push to page 2
+sick pay calculator,calculator,/sick-pay-calculator/,live,15.8,828,page at 15.8 — internal links + title work
+pro rata calculator uk,calculator,/pro-rata-calculator/,live,23.4,7606,best CTR page; strengthen internal links
+hourly wage calculator uk,calculator,/hourly-wage-calculator/,live,18–30,10022,highest impressions; fix duplicate URL split
+£X after tax uk,calculator,/salary/[amount]/,live,78–93,growing set,build out /salary/ pages + internal links
+self employed tax calculator uk,calculator,/self-employed-tax-calculator/,live,53.3,2086,weak page — needs content depth
+stamp duty calculator,calculator,/stamp-duty-calculator/,live,gap,0,competitive; AI Overview bait with rates table
+salary calculator uk,calculator,/,live,31.2,1111,homepage — title under-optimised
