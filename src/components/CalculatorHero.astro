@@ -5,9 +5,11 @@ interface Props {
   description: string;
   mobileDescription?: string;
   cta?: { href: string; label: string };
+  /** Hero glass image for this page, e.g. /pay-income.webp. Default /hero-glass.png */
+  image?: string;
 }
 
-const { category, titleHtml, description, mobileDescription, cta } = Astro.props;
+const { category, titleHtml, description, mobileDescription, cta, image = '/hero-glass.png' } = Astro.props;
 ---
 
 <section class="bg-gradient-to-br from-emerald-50 via-white to-lime-50">
@@ -37,7 +39,7 @@ const { category, titleHtml, description, mobileDescription, cta } = Astro.props
       </div>
       <div class="relative hidden justify-center md:flex lg:justify-end lg:pr-12 xl:pr-20">
         <img
-          src="/hero-glass.png"
+          src={image}
           alt=""
           width="234"
           height="230"

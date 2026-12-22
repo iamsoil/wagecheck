@@ -36,6 +36,7 @@ const percent = (n: number) => `${gb(n)}%`;
 >
   <CalculatorHero
     category="Stamp duty calculator"
+    image="/property.webp"
     titleHtml={`Stamp Duty on a £${price.toLocaleString('en-GB')} Property in <span class="font-display italic text-emerald-600">2026/27</span>`}
     description={`A £${price.toLocaleString('en-GB')} home in England or Northern Ireland costs ${money(calculation.total)} in stamp duty (an effective rate of ${percent(calculation.effectiveRate)}).`}
   />
