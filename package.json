@@ -1,12 +1,19 @@
 {
   "dependencies": {
+    "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.3",
+    "@fontsource/cal-sans": "^5.3.1",
+    "@fontsource/geist": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "astro": "^7.1.6",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
     "lucide": "^1.41.0",
     "lucide-static": "^1.41.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.3"
   },
   "engines": {
@@ -18,5 +25,9 @@
     "build": "astro build",
     "preview": "astro preview"
   },
-  "packageManager": "pnpm@10.12.0"
+  "packageManager": "pnpm@10.12.0",
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
 }
