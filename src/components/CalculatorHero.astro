@@ -15,7 +15,7 @@ const { category, titleHtml, description, mobileDescription, cta } = Astro.props
     <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
       <div class="text-center lg:text-left">
         <p class="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700 md:text-sm mb-2 md:mb-3">{category}</p>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-900 mb-3 md:mb-5 lg:mb-6 md:text-4xl lg:text-5xl" set:html={titleHtml} />
+        <h1 class="font-display text-3xl font-normal tracking-normal leading-[1.15] text-slate-900 mb-3 md:mb-5 lg:mb-6 md:text-4xl lg:text-5xl" set:html={titleHtml} />
         <p class="mx-auto max-w-xl text-sm text-slate-600 md:text-base lg:mx-0 mb-6 md:mb-8 lg:mb-10">
           {mobileDescription ? (
             <>
