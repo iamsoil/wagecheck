@@ -2,10 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/:path((?!api/)(?!\\.well-known)(?:[^/]+/)*[^/.]+)",
-      "destination": "/:path/",
-      "statusCode": 301
-    }
+          "source": "/hourly-wage-calculator",
+          "destination": "/hourly-wage-calculator/",
+          "statusCode": 301
+        },
+        {
+          "source": "/about",
+          "destination": "/about/",
+          "statusCode": 301
+        }
   ],
   "headers": [
     {
