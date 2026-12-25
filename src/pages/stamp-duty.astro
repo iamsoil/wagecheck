@@ -2,6 +2,14 @@
 import Layout from '../layouts/Layout.astro';
 import CalculatorHero from '../components/CalculatorHero.astro';
 import Accordion from '../components/Accordion.astro';
+import { calculateStampDuty } from '../utils/tax';
+
+// Worked example — figures computed by the tax engine, never hand-typed
+const examplePrice = 300000;
+const exampleStandard = calculateStampDuty(examplePrice, 'england', 'standard');
+const exampleFirstTime = calculateStampDuty(examplePrice, 'england', 'first-time-buyer');
+const exampleBtl = calculateStampDuty(examplePrice, 'england', 'buy-to-let');
+const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
 ---
 
 <Layout
@@ -57,9 +65,59 @@ import Accordion from '../components/Accordion.astro';
   </section>
 
   <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">How Is Stamp Duty Calculated? A Worked Example</h2>
+      <p class="mt-2 text-sm text-slate-600">
+        SDLT works like income tax: each band is charged only on the portion of the price that falls inside it, not on the whole amount. Here is a £300,000 home in England bought by a standard buyer:
+      </p>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="sticky top-0 bg-emerald-600 text-left text-xs font-semibold uppercase tracking-wider text-white">
+              <th class="rounded-tl-lg px-4 py-3">Band</th>
+              <th class="px-4 py-3 text-right">Rate</th>
+              <th class="px-4 py-3 text-right">Taxable portion</th>
+              <th class="rounded-tr-lg px-4 py-3 text-right">Tax</th>
+            </tr>
+          </thead>
+          <tbody>
+            {exampleStandard.bands.filter((band) => band.taxableAmount > 0).map((band, i) => (
+              <tr class:list={['border-b border-slate-100', i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50']}>
+                <td class="px-4 py-3 font-medium text-slate-900">{band.label}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">{band.rate}%</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">{gb(band.taxableAmount)}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">{gb(band.tax)}</td>
+              </tr>
+            ))}
+            <tr class="bg-emerald-50">
+              <td class="px-4 py-3 font-semibold text-slate-900" colspan="3">Total stamp duty on £300,000</td>
+              <td class="px-4 py-3 text-right tabular-nums font-bold text-emerald-700">{gb(exampleStandard.total)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-slate-600">
+        The same £300,000 home costs a first-time buyer <strong class="text-emerald-700">{gb(exampleFirstTime.total)}</strong> (first-time buyer relief applies up to £300,000 in England and Northern Ireland) and a buy-to-let or second-home buyer <strong class="text-emerald-700">{gb(exampleBtl.total)}</strong>, because an extra 5 percentage points is added to every band.
+      </p>
+      <p class="mt-3 text-sm text-slate-600">
+        For your exact price, use the <a href="/stamp-duty-calculator/" class="text-emerald-600 hover:text-emerald-700 font-semibold">stamp duty calculator</a> — it applies the correct bands for England &amp; NI, Scotland (LBTT) and Wales (LTT) automatically.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
     <div class="max-w-3xl">
       <h2 class="text-2xl font-bold tracking-tight text-slate-900">Frequently asked questions</h2>
       <div class="mt-6 space-y-4">
+        <Accordion title="How is stamp duty calculated?">
+          <p>Stamp duty is charged on the portion of the purchase price that falls within each band, not on the whole price. On a £300,000 home in England, a standard buyer pays 0% on the first £125,000, 2% on the portion from £125,001 to £250,000 and 5% on the portion from £250,001 to £300,000 — a total of {gb(exampleStandard.total)}. Band rates rise as the price does: 10% applies between £925,001 and £1.5m, and 12% above £1.5m.</p>
+        </Accordion>
+        <Accordion title="How much is stamp duty on a £300,000 house?">
+          <p>In England and Northern Ireland: {gb(exampleStandard.total)} for a standard buyer, {gb(exampleFirstTime.total)} for a first-time buyer (relief zeroes the bill up to £300,000) and {gb(exampleBtl.total)} for a buy-to-let or second-home buyer. Scotland and Wales use different tax systems (LBTT and LTT) with different bands.</p>
+        </Accordion>
+        <Accordion title="How do I work out my stamp duty?">
+          <p>Enter your property price, location and buyer type in our <a href="/stamp-duty-calculator/" class="text-emerald-600 hover:text-emerald-700 font-semibold">stamp duty calculator</a>. It applies the correct bands and reliefs for first-time buyers, second homes and each UK nation automatically.</p>
+        </Accordion>
         <Accordion title="Who pays stamp duty?">
           <p>The buyer pays stamp duty, not the seller. It is due within 14 days of completing the purchase, though most people pay through their solicitor at completion.</p>
         </Accordion>
@@ -86,9 +144,9 @@ import Accordion from '../components/Accordion.astro';
         <p class="mt-2 text-sm leading-6 text-slate-600">See what you take home from your salary.</p>
         <span class="mt-3 inline-block text-sm font-semibold text-emerald-600">View →</span>
       </a>
-      <a href="/compare-salaries/" class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
-        <p class="text-base font-semibold text-slate-900">Compare Salaries</p>
-        <p class="mt-2 text-sm leading-6 text-slate-600">Side-by-side comparison for two job offers.</p>
+      <a href="/mortgage-affordability/" class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+        <p class="text-base font-semibold text-slate-900">Mortgage Affordability</p>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Budget the full cost of buying, stamp duty included.</p>
         <span class="mt-3 inline-block text-sm font-semibold text-emerald-600">View →</span>
       </a>
       <a href="/salary-tables/" class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
@@ -98,4 +156,41 @@ import Accordion from '../components/Accordion.astro';
       </a>
     </div>
   </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How is stamp duty calculated?",
+        "acceptedAnswer": { "@type": "Answer", "text": `Stamp duty is charged on the portion of the purchase price that falls within each band, not on the whole price. On a £300,000 home in England, a standard buyer pays 0% on the first £125,000, 2% on the portion from £125,001 to £250,000 and 5% on the portion from £250,001 to £300,000 — a total of ${gb(exampleStandard.total)}.` }
+      },
+      {
+        "@type": "Question",
+        "name": "How much is stamp duty on a £300,000 house?",
+        "acceptedAnswer": { "@type": "Answer", "text": `In England and Northern Ireland: ${gb(exampleStandard.total)} for a standard buyer, ${gb(exampleFirstTime.total)} for a first-time buyer, and ${gb(exampleBtl.total)} for a buy-to-let or second-home buyer. Scotland and Wales use different taxes (LBTT and LTT).` }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I work out my stamp duty?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Enter your property price, location and buyer type in the Wagecheck stamp duty calculator. It applies the correct bands and reliefs for first-time buyers, second homes and each UK nation automatically." }
+      },
+      {
+        "@type": "Question",
+        "name": "Who pays stamp duty?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The buyer pays stamp duty, not the seller. It is due within 14 days of completing the purchase, though most people pay through their solicitor at completion." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are first-time buyers exempt?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Not fully, but they get relief. First-time buyers in England and Northern Ireland pay 0% on the first £300,000 and 5% on the portion from £300,001 to £500,000. Relief is not available above £500,000." }
+      },
+      {
+        "@type": "Question",
+        "name": "What about buy-to-let and second homes?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Buying a second home or buy-to-let property in England and Northern Ireland adds 5 percentage points to every band. In Scotland an 8% Additional Dwelling Supplement applies. Non-UK residents pay rates 2 percentage points higher." }
+      }
+    ]
+  })} />
 </Layout>
