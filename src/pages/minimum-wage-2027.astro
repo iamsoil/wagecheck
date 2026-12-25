@@ -1,0 +1,272 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CalculatorHero from '../components/CalculatorHero.astro';
+import Accordion from '../components/Accordion.astro';
+import { calculateTakeHomePay } from '../utils/tax';
+
+// Rates announced 29 October 2026 (Autumn Budget), accepted in full from the
+// Low Pay Commission's recommendations — effective 1 April 2027.
+// https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+const nmwRates2027 = [
+  { age: '21 and over (National Living Wage)', rate: 13.21 },
+  { age: '18 to 20', rate: 11.27 },
+  { age: 'Under 18', rate: 8.31 },
+  { age: 'Apprentice', rate: 8.31 },
+];
+
+const computed = nmwRates2027.map((row) => {
+  const annual = Math.round(row.rate * 37.5 * 52);
+  const result = calculateTakeHomePay({
+    grossAnnualSalary: annual,
+    pensionContributionPercent: 5,
+    studentLoanPlan: 'none',
+    region: 'rest-of-uk',
+    taxCode: '1257L',
+  });
+  return {
+    ...row,
+    weekly: annual / 52,
+    monthly: annual / 12,
+    annual,
+    takeHome: Math.round(result.annualTakeHome),
+    takeHomeMonthly: Math.round(result.monthlyTakeHome),
+  };
+});
+
+const calcTakeHome = (rate: number, hours: number) => {
+  const annual = Math.round(rate * hours * 52);
+  const result = calculateTakeHomePay({
+    grossAnnualSalary: annual,
+    pensionContributionPercent: 5,
+    studentLoanPlan: 'none',
+    region: 'rest-of-uk',
+    taxCode: '1257L',
+  });
+  return { grossMonthly: annual / 12, takeHomeMonthly: result.monthlyTakeHome };
+};
+
+const monthlyRows = [
+  { label: '21+ (NLW), 37.5h week', ...calcTakeHome(13.21, 37.5) },
+  { label: '21+ (NLW), 40h week', ...calcTakeHome(13.21, 40) },
+  { label: '18–20, 37.5h week', ...calcTakeHome(11.27, 37.5) },
+  { label: '18–20, 40h week', ...calcTakeHome(11.27, 40) },
+];
+
+const comparison = [
+  { group: '21+ (National Living Wage)', from: 12.71, to: 13.21, increase: '50p' },
+  { group: '18 to 20', from: 10.85, to: 11.27, increase: '42p' },
+  { group: 'Under 18', from: 8.00, to: 8.31, increase: '31p' },
+  { group: 'Apprentice', from: 8.00, to: 8.31, increase: '31p' },
+  { group: 'Accommodation offset (per day)', from: 11.10, to: 11.53, increase: '43p' },
+];
+
+const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
+---
+
+<Layout
+  title="Minimum Wage April 2027: New UK Rates, Monthly & Annual Pay | Wagecheck"
+  description="New UK minimum wage from 1 April 2027: £13.21/hr National Living Wage (up 3.9%). See monthly and annual gross and take-home pay at the 2027 rates for every age group."
+>
+  <CalculatorHero
+    category="National Minimum Wage 2027"
+    image="/minimum-wage.webp"
+    titleHtml='New Minimum Wage <span class="font-display italic text-emerald-600">2027</span> UK Rates'
+    description="The April 2027 minimum wage increase: £13.21 per hour for the National Living Wage, with monthly and annual pay for every age group."
+    cta={{ href: '/national-minimum-wage/', label: 'Current 2026/27 Rates' }}
+  />
+
+  <section class="mx-auto max-w-7xl px-4 py-12 md:py-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Minimum Wage Rates from 1 April 2027</h2>
+      <p class="mt-2 text-sm text-slate-600">Announced in the 2026 Autumn Budget and effective from 1 April 2027. Take-home pay calculated for 37.5 hours per week.</p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="sticky top-0 bg-emerald-600 text-left text-xs font-semibold uppercase tracking-wider text-white">
+              <th class="rounded-tl-lg px-4 py-3">Age group</th>
+              <th class="px-4 py-3 text-right">Hourly rate</th>
+              <th class="px-4 py-3 text-right">Weekly</th>
+              <th class="px-4 py-3 text-right">Monthly</th>
+              <th class="px-4 py-3 text-right">Annual</th>
+              <th class="rounded-tr-lg px-4 py-3 text-right">Take-home</th>
+            </tr>
+          </thead>
+          <tbody>
+            {computed.map((row, i) => (
+              <tr class:list={['border-b border-slate-100 transition hover:bg-emerald-50', i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50']}>
+                <td class="px-4 py-3 font-medium text-slate-900">{row.age}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">£{row.rate.toFixed(2)}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">{gb(row.weekly)}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">{gb(row.monthly)}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">{gb(row.annual)}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">{gb(row.takeHome)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-500">Take-home figures are estimates using 2026/27 income tax and National Insurance thresholds; 2027/28 thresholds have not been announced yet. Assumes the 1257L tax code and a 5% pension contribution.</p>
+      <p class="mt-2 text-xs text-slate-500">Apprentice rate applies if you are under 19, or aged 19 or over and in the first year of your apprenticeship. For your exact hours, use the <a href="/hourly-wage-calculator/" class="text-emerald-600 hover:text-emerald-700 font-semibold">hourly wage calculator</a>.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Minimum Wage Increase 2026 → 2027: At a Glance</h2>
+      <p class="mt-2 text-sm text-slate-600">Every rate rises by 3.9% from 1 April 2027.</p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="sticky top-0 bg-emerald-600 text-left text-xs font-semibold uppercase tracking-wider text-white">
+              <th class="rounded-tl-lg px-4 py-3">Rate</th>
+              <th class="px-4 py-3 text-right">From April 2026</th>
+              <th class="px-4 py-3 text-right">From April 2027</th>
+              <th class="rounded-tr-lg px-4 py-3 text-right">Increase</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.map((row, i) => (
+              <tr class:list={['border-b border-slate-100', i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50']}>
+                <td class="px-4 py-3 font-medium text-slate-900">{row.group}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">£{row.from.toFixed(2)}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">£{row.to.toFixed(2)}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">+{row.increase} (3.9%)</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-6 space-y-3 text-sm leading-7 text-slate-600">
+        <p>For a full-time worker on the National Living Wage, the government estimates the rise is worth <strong>over £900 a year</strong>, taking annual gross pay to <strong>over £24,000</strong> for a 37.5-hour week.</p>
+        <p>The accommodation offset — the daily amount an employer can deduct from pay when providing free housing — rises from £11.10 to £11.53.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Minimum Wage Per Month from April 2027 (Gross &amp; Take-Home)</h2>
+      <p class="mt-2 text-sm text-slate-600">How much the 2027 minimum wage is per month at different contracted hours.</p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="sticky top-0 bg-emerald-600 text-left text-xs font-semibold uppercase tracking-wider text-white">
+              <th class="rounded-tl-lg px-4 py-3">Rate &amp; hours</th>
+              <th class="px-4 py-3 text-right">Monthly gross</th>
+              <th class="rounded-tr-lg px-4 py-3 text-right">Monthly take-home</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyRows.map((row, i) => (
+              <tr class:list={['border-b border-slate-100', i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50']}>
+                <td class="px-4 py-3 font-medium text-slate-900">{row.label}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">{gb(row.grossMonthly)}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-emerald-700">{gb(row.takeHomeMonthly)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-500">Tax code 1257L, no student loan, 5% pension. Part-time or zero-hours? Use the <a href="/hourly-wage-calculator/" class="text-emerald-600 hover:text-emerald-700 font-semibold">hourly wage calculator</a> or the <a href="/pro-rata-calculator/" class="text-emerald-600 hover:text-emerald-700 font-semibold">pro-rata calculator</a> for your exact hours.</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="max-w-3xl">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Frequently asked questions about the 2027 minimum wage</h2>
+      <div class="mt-6 space-y-4">
+        <Accordion title="When does the new minimum wage start?">
+          <p>The new rates take effect on <strong>1 April 2027</strong>. They were announced in the 2026 Autumn Budget on 29 October 2026, after the government accepted the Low Pay Commission's recommendations in full. Implementing regulations will be laid before Parliament.</p>
+        </Accordion>
+        <Accordion title="What is the National Living Wage from April 2027?">
+          <p>£13.21 per hour for workers aged 21 and over, up from £12.71 — a 50p (3.9%) increase.</p>
+        </Accordion>
+        <Accordion title="How much is minimum wage per month from April 2027?">
+          <p>At 37.5 hours per week, the National Living Wage of £13.21/hr pays about £{Math.round(computed[0].monthly).toLocaleString('en-GB')} gross per month, or roughly £{Math.round(computed[0].takeHomeMonthly).toLocaleString('en-GB')} take-home after income tax, National Insurance and a 5% pension. At a 40-hour week the gross monthly figure is about £{Math.round(monthlyRows[1].grossMonthly).toLocaleString('en-GB')}.</p>
+        </Accordion>
+        <Accordion title="Is the 2027 minimum wage confirmed?">
+          <p>Yes — the government accepted the Low Pay Commission's recommended rates in full and announced them in the Autumn Budget on 29 October 2026. As with every year, they come into force via regulations subject to parliamentary approval.</p>
+        </Accordion>
+        <Accordion title="What are the 2027 rates for under-21s and apprentices?">
+          <p>From 1 April 2027 the 18–20 rate is £11.27 per hour, and both the under-18 and apprentice rates are £8.31 per hour — all up 3.9%.</p>
+        </Accordion>
+        <Accordion title="How much more will I earn after April 2027?">
+          <p>It depends on your hours. On the National Living Wage at 37.5 hours a week, the 50p rise adds roughly £{Math.round(0.5 * 37.5 * 52).toLocaleString('en-GB')} to annual gross pay — the government puts the typical full-time gain at over £900 a year, taking annual pay above £24,000.</p>
+        </Accordion>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900">Related pages & calculators</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <a href="/national-minimum-wage/" class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+        <p class="text-base font-semibold text-slate-900">Minimum Wage 2026/27</p>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Current rates and take-home pay in force now.</p>
+        <span class="mt-3 inline-block text-sm font-semibold text-emerald-600">View →</span>
+      </a>
+      <a href="/hourly-wage-calculator/" class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+        <p class="text-base font-semibold text-slate-900">Hourly Wage Calculator</p>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Convert any hourly rate into annual take-home pay.</p>
+        <span class="mt-3 inline-block text-sm font-semibold text-emerald-600">View →</span>
+      </a>
+      <a href="/salary-calculator/" class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+        <p class="text-base font-semibold text-slate-900">Salary Calculator</p>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Full take-home breakdown for any salary.</p>
+        <span class="mt-3 inline-block text-sm font-semibold text-emerald-600">View →</span>
+      </a>
+      <a href="/salary-tables/" class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+        <p class="text-base font-semibold text-slate-900">Salary Tables</p>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Take-home pay for every £1,000 salary increment.</p>
+        <span class="mt-3 inline-block text-sm font-semibold text-emerald-600">View →</span>
+      </a>
+    </div>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Minimum Wage April 2027: New UK Rates",
+    "description": "The new UK minimum wage rates from 1 April 2027: £13.21 per hour National Living Wage, with monthly and annual pay for every age group.",
+    "url": "https://www.wagecheck.co.uk/minimum-wage-2027/",
+    "datePublished": "2026-12-25"
+  })} />
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When does the new minimum wage start?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The new rates take effect on 1 April 2027. They were announced in the 2026 Autumn Budget on 29 October 2026, after the government accepted the Low Pay Commission's recommendations in full." }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the National Living Wage from April 2027?",
+        "acceptedAnswer": { "@type": "Answer", "text": "£13.21 per hour for workers aged 21 and over, up from £12.71 — a 50p (3.9%) increase." }
+      },
+      {
+        "@type": "Question",
+        "name": "How much is minimum wage per month from April 2027?",
+        "acceptedAnswer": { "@type": "Answer", "text": `At 37.5 hours per week, the National Living Wage of £13.21/hr pays about £${Math.round(computed[0].monthly).toLocaleString('en-GB')} gross per month, or roughly £${Math.round(computed[0].takeHomeMonthly).toLocaleString('en-GB')} take-home after income tax, National Insurance and a 5% pension.` }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the 2027 minimum wage confirmed?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes — the government accepted the Low Pay Commission's recommended rates in full and announced them in the Autumn Budget on 29 October 2026." }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the 2027 rates for under-21s and apprentices?",
+        "acceptedAnswer": { "@type": "Answer", "text": "From 1 April 2027 the 18–20 rate is £11.27 per hour, and both the under-18 and apprentice rates are £8.31 per hour — all up 3.9%." }
+      }
+    ]
+  })} />
+</Layout>
