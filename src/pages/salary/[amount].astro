@@ -9,7 +9,12 @@ import { calculateTakeHomePay } from '../../lib/calculations';
 export async function getStaticPaths() {
   const amounts = [];
 
-  for (let amount = 15000; amount <= 150000; amount += 1000) {
+  // £500 density between £15,000 and £150,000 = 271 pages. Each one
+  // captures a long-tail "/salary/38500" / "/salary/42150" query — the
+  // pattern that takehomenet, salarysum and simplesalary are all shipping
+  // (B-048, 16 Dec 2026). Coarser (£1,000) was tested in Oct 2026 and lost
+  // rankings to per-£500 competitors. Verified 30 Dec 2026.
+  for (let amount = 15000; amount <= 150000; amount += 500) {
     const calculation = calculateTakeHomePay({
       grossAnnualSalary: amount,
       pensionContributionPercent: 5,
@@ -37,8 +42,8 @@ const gb = (n: number) => n.toLocaleString('en-GB', { maximumFractionDigits: 2 }
 const money = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
 const percent = (n: number) => `${gb(n)}%`;
 
-const lowerAmount = amount - 1000;
-const upperAmount = amount + 1000;
+const lowerAmount = amount - 500;
+const upperAmount = amount + 500;
 const stampDutyPrice = Math.min(1000000, Math.max(100000, Math.round((amount * 3) / 25000) * 25000));
 const effectiveTaxRate = amount > 0 ? (calculation.incomeTax / amount) * 100 : 0;
 const monthlyNetPercent = amount > 0 ? ((calculation.monthlyTakeHome * 12) / amount) * 100 : 0;

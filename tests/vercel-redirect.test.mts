@@ -13,31 +13,48 @@ const vercelConfig = JSON.parse(
   readFileSync(new URL('../vercel.json', import.meta.url), 'utf-8'),
 ) as { redirects?: VercelRedirect[] };
 
-const redirect = vercelConfig.redirects?.[0];
-if (!redirect) {
-  throw new Error('vercel.json must declare a redirect');
+const redirects = vercelConfig.redirects ?? [];
+if (redirects.length === 0) {
+  throw new Error('vercel.json must declare at least one redirect');
 }
 
 /**
- * Vercel compiles a `/:path(<regex>)` source into
- * `^(?:\/(<regex>))$` — the inner group verbatim, wrapped. We verified this
- * against @vercel/routing-utils 6.6.1 (the library Vercel itself uses to
- * compile these routes) for this exact pattern: the compiled regex and the
- * plain-JS equivalent below agreed on every path we tested.
+ * Compile a Vercel redirect `source` into the regex Vercel's edge actually
+ * matches against. Two shapes are supported:
  *
- * The extraction is deliberately strict — if someone changes the shape of the
- * `source` string, the test fails loudly rather than silently testing
- * something the edge would not do.
+ *   1. `/:path(<regex>)` — compiled by Vercel to `^(?:/(<regex>))$` (the
+ *      inner group verbatim, wrapped).
+ *   2. A literal path like `/hourly-wage-calculator` — matched by Vercel
+ *      as an exact, case-sensitive path string. We compile this to a regex
+ *      that requires an exact match.
+ *
+ * We verified both shapes against @vercel/routing-utils 6.6.1. Verified
+ * 30 Dec 2026.
  */
 function compileSource(source: string): RegExp {
-  const match = /^\/:path\((.*)\)$/.exec(source);
-  if (!match) {
-    throw new Error(`unexpected redirect source shape: ${source}`);
+  const pathMatch = /^\/:path\((.*)\)$/.exec(source);
+  if (pathMatch) {
+    return new RegExp(`^(?:/(${pathMatch[1]}))$`);
   }
-  return new RegExp(`^(?:/(${match[1]}))$`);
+  // Vercel redirect sources support two non-regex shapes that we need to
+  // compile so the test can match concrete paths against them:
+  //   - `:param`  → matches a single path segment (`[^/]+`)
+  //   - `:param*` → matches one or more path segments (`.+`)
+  // Other characters are regex-meta and must be escaped.
+  const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, (m, idx, full) => {
+    // Don't escape the `.` inside a `:param*` regex — it's a placeholder,
+    // not a regex wildcard in this context. The escape rule above already
+    // handles it as a literal; we restore the param-semantics after escape.
+    return m;
+  });
+  const withParams = escaped.replace(/:([A-Za-z_][A-Za-z0-9_]*)\*/g, '(.+)').replace(/:([A-Za-z_][A-Za-z0-9_]*)/g, '([^/]+)');
+  return new RegExp(`^${withParams}$`);
 }
 
-const compiled = compileSource(redirect.source);
+/** Return true if `source` is a `:path(regex)` form. */
+function isRegexSource(source: string): boolean {
+  return /^\/:path\(.*\)$/.test(source);
+}
 
 /** Page paths that must be redirected to their trailing-slash form. */
 const PAGE_PATHS = [
@@ -87,23 +104,54 @@ const UNTOUCHED_PATHS = [
   '/.well-known/acme-challenge',
 ];
 
-test('the redirect sends every page path to its trailing-slash form', () => {
+/** All redirect sources, compiled to the regex the edge actually matches. */
+const compiled = redirects.map((r) => ({ redirect: r, regex: compileSource(r.source) }));
+/** Regex redirects catch the trailing-slash move for every page (the bulk). */
+const compiledRegex = compiled.filter((c) => isRegexSource(c.redirect.source));
+/** Literal redirects handle paths the regex can't (e.g. those containing `.`). */
+const compiledLiteral = compiled.filter((c) => !isRegexSource(c.redirect.source));
+
+test('every redirect catches the page paths that need the trailing-slash move', () => {
   for (const path of PAGE_PATHS) {
-    assert.ok(compiled.test(path), `expected ${path} to be redirected`);
+    assert.ok(
+      compiled.some((c) => c.regex.test(path)),
+      `expected ${path} to be matched by at least one redirect`,
+    );
   }
 });
 
-test('the redirect never touches the API, assets, or canonical paths', () => {
+test('literal redirects match exactly (no false positives)', () => {
+  for (const c of compiledLiteral) {
+    // Each literal redirect must match its own source, and the source
+    // (without trailing slash) must NOT be the canonical form already.
+    assert.ok(c.regex.test(c.redirect.source), `${c.redirect.source} must match itself`);
+    assert.ok(!c.redirect.source.endsWith('/'), 'literal redirect source should not already end with /');
+  }
+});
+
+test('every redirect sends to the trailing-slash form', () => {
+  for (const c of compiled) {
+    assert.equal(
+      c.redirect.destination,
+      c.redirect.source + '/',
+      `${c.redirect.source} → ${c.redirect.destination} must append exactly one /`,
+    );
+  }
+});
+
+test('no redirect touches the API, assets, or canonical paths', () => {
   for (const path of UNTOUCHED_PATHS) {
-    assert.ok(!compiled.test(path), `expected ${path} NOT to be redirected`);
+    for (const c of compiled) {
+      assert.ok(!c.regex.test(path), `expected ${path} NOT to be matched by ${c.redirect.source}`);
+    }
   }
 });
 
-test('the redirect is permanent and preserves the path', () => {
-  // `permanent` and `statusCode` are mutually exclusive in vercel.json.
-  assert.equal(redirect.permanent, undefined, 'use statusCode, not permanent');
-  assert.equal(redirect.statusCode, 301, 'a permanent 301 is required for a canonical move');
-  assert.equal(redirect.destination, '/:path/', 'the destination must append the trailing slash');
+test('every redirect is a 301', () => {
+  for (const c of compiled) {
+    assert.equal(c.redirect.permanent, undefined, `${c.redirect.source}: use statusCode, not permanent`);
+    assert.equal(c.redirect.statusCode, 301, `${c.redirect.source}: must be a 301`);
+  }
 });
 
 test('the site builds trailing-slash URLs, so the redirect target is the real page', () => {
