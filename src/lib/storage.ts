@@ -26,7 +26,17 @@ interface KVStore {
 }
 
 function resolveBackend(): Backend {
+  // Vercel KV (retired) and Upstash for Redis both expose the same
+  // REST interface. The integration can name the env vars either:
+  //   - KV_REST_API_URL + KV_REST_API_TOKEN (the names this code uses),
+  //   - <CONNECTION_NAME>_KV_REST_API_URL + <…>_TOKEN (Upstash default).
+  // Accept either, and prefer the unprefixed form when both are set.
   if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) return 'vercel-kv';
+  for (const key of Object.keys(process.env)) {
+    if (key.endsWith('_KV_REST_API_URL') && process.env[`${key.replace(/_URL$/, '_TOKEN')}`]) {
+      return 'vercel-kv';
+    }
+  }
   return 'memory';
 }
 
@@ -78,9 +88,21 @@ class VercelKVStore implements KVStore {
   private headers: Record<string, string>;
 
   constructor() {
-    this.base = process.env.KV_REST_API_URL!;
+    // Resolve env var name at construction time so Upstash's
+    // <CONNECTION>_KV_REST_API_URL form is picked up alongside the
+    // plain KV_REST_API_URL form.
+    const urlVar =
+      process.env.KV_REST_API_URL ??
+      Object.keys(process.env).find((k) => k.endsWith('_KV_REST_API_URL'));
+    const tokenVar =
+      process.env.KV_REST_API_TOKEN ??
+      (urlVar ? process.env[urlVar.replace(/_URL$/, '_TOKEN')] : undefined);
+    if (!urlVar || !tokenVar) {
+      throw new Error('KV env vars not set (looked for KV_REST_API_URL/TOKEN or *_KV_REST_API_URL/TOKEN).');
+    }
+    this.base = process.env[urlVar]!;
     this.headers = {
-      Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}`,
+      Authorization: `Bearer ${process.env[tokenVar]}`,
       'Content-Type': 'application/json',
     };
   }
