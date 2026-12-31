@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { calculateStampDuty, StampDutyLocation, StampDutyBuyerType } from '../src/utils/tax';
-import { sendJson, isRateLimited } from './_lib';
+import { sendJson } from './_lib';
+import { checkRateLimit } from '../src/lib/api-rate-limit';
 
 const VALID_LOCATIONS: StampDutyLocation[] = ['england', 'wales', 'scotland'];
 const VALID_BUYER_TYPES: StampDutyBuyerType[] = ['first-time-buyer', 'standard', 'buy-to-let', 'non-uk-resident'];
@@ -14,9 +15,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return sendJson(res, 405, { error: 'Method Not Allowed. Use POST.' });
   }
 
-  const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'anon').split(',')[0].trim();
-  if (isRateLimited(clientIp, 10, 60000)) {
-    return sendJson(res, 429, { error: 'Rate limit exceeded (10 requests per minute on free tier).' });
+  // Auth + quota check (anonymous callers fall through to the legacy
+  // per-IP limit; authenticated callers get their plan's quota).
+  if (!await checkRateLimit(req, res)) {
+    return;
   }
 
   const body = req.body || {};

@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { calculateTakeHomePay, StudentLoanPlan, SalaryRegion, PensionType } from '../src/utils/tax';
-import { API_RATE_LIMIT_PER_MINUTE, API_RATE_LIMIT_WINDOW_MS } from '../src/utils/apiLimits';
-import { sendJson, isRateLimited } from './_lib';
+import { sendJson } from './_lib';
+import { checkRateLimit } from '../src/lib/api-rate-limit';
 
 const VALID_STUDENT_LOANS: StudentLoanPlan[] = ['none', 'plan1', 'plan2', 'plan4', 'plan5', 'postgraduate'];
 const VALID_REGIONS: SalaryRegion[] = ['rest-of-uk', 'scotland'];
@@ -16,9 +16,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return sendJson(res, 405, { error: 'Method Not Allowed. Use POST.' });
   }
 
-  const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'anon').split(',')[0].trim();
-  if (isRateLimited(clientIp, 10, 60000)) {
-    return sendJson(res, 429, { error: 'Rate limit exceeded (10 requests per minute on free tier).' });
+  // Auth + quota check (anonymous callers fall through to the legacy
+  // per-IP limit; authenticated callers get their plan's quota).
+  if (!await checkRateLimit(req, res)) {
+    return; // checkRateLimit already wrote the response
   }
 
   const body = req.body || {};

@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { TIERS, paidTiers } from '../lib/api-tiers';
+
+const tiers = paidTiers();
+const title = 'Pricing — Wagecheck UK Tax & Salary API';
+const description = 'Free and paid tiers for the Wagecheck UK tax and salary calculation API. £29/mo Builder, £99/mo Pro, £349/mo Business. Same engine the website uses.';
+---
+
+<Layout title={title} description={description} breadcrumbName="API Pricing">
+  <section class="bg-gradient-to-br from-emerald-50 via-white to-lime-50">
+    <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">API</p>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+        Pricing
+      </h1>
+      <p class="mt-4 text-lg leading-8 text-slate-600">
+        The same engine the wagecheck website uses, behind a paid API for builders. Free tier stays free. No card needed to start.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-6 lg:grid-cols-4">
+      <!-- Free tier -->
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">{TIERS.free.name}</h2>
+        <p class="mt-1 text-sm text-slate-500">{TIERS.free.description}</p>
+        <p class="mt-4 text-3xl font-bold text-slate-900">£0</p>
+        <p class="mt-1 text-sm text-slate-500">forever</p>
+        <ul class="mt-6 space-y-2 text-sm text-slate-600">
+          <li>{TIERS.free.monthlyQuota.toLocaleString()} requests / month</li>
+          <li>{TIERS.free.rateLimitPerMinute} requests / minute</li>
+          <li>No API key needed</li>
+          <li>Same accuracy as paid tiers</li>
+        </ul>
+        <a href="/api-docs/" class="mt-6 block rounded-xl border border-slate-200 px-4 py-2 text-center text-sm font-semibold text-slate-700 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">
+          Read the docs
+        </a>
+      </article>
+
+      {tiers.map((tier) => (
+        <article class="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+          <h2 class="text-lg font-semibold text-slate-900">{tier.name}</h2>
+          <p class="mt-1 text-sm text-slate-500">{tier.description}</p>
+          <p class="mt-4 text-3xl font-bold text-slate-900">£{tier.monthlyPriceGbp}<span class="text-base font-normal text-slate-500">/mo</span></p>
+          <p class="mt-1 text-sm text-slate-500">billed monthly</p>
+          <ul class="mt-6 space-y-2 text-sm text-slate-600">
+            <li><strong>{tier.monthlyQuota.toLocaleString()}</strong> requests / month</li>
+            <li><strong>{tier.rateLimitPerMinute.toLocaleString()}</strong> requests / minute</li>
+            <li>API key, dashboard, usage stats</li>
+            <li>Cancel any time</li>
+          </ul>
+          <a href={`/signup/?plan=${tier.id}`} class="mt-6 block rounded-xl bg-emerald-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-700">
+            Sign up for {tier.name}
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-12 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+      <h2 class="text-xl font-bold text-slate-900">A note on plans and quotas</h2>
+      <p class="mt-2 text-sm leading-6 text-slate-600">
+        The free tier is shared with everyone else who hits the API without a key, so it's bursty and shared. Paid tiers get a hard quota and a per-minute burst limit that's yours alone. If you need more than the Business tier offers, mail <a href="/contact/" class="font-semibold text-emerald-600 hover:text-emerald-700">us</a> — we'd rather work out a custom plan than lose you.
+      </p>
+    </div>
+  </section>
+</Layout>

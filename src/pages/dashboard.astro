@@ -1,0 +1,184 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { TIERS } from '../lib/api-tiers';
+
+const title = 'Dashboard — Wagecheck API';
+const description = 'Manage your Wagecheck API account, check usage, and update your plan.';
+---
+
+<Layout title={title} description={description} breadcrumbName="Dashboard">
+  <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">API dashboard</h1>
+    <p class="mt-2 text-sm leading-6 text-slate-600">
+      Paste your API key once and we'll remember it on this device. Rotate by issuing a new key from your account panel.
+    </p>
+
+    <div id="key-form" class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <label class="block">
+        <span class="block text-sm font-medium text-slate-700">API key</span>
+        <input
+          id="api-key-input"
+          type="password"
+          placeholder="wc_live_…"
+          autocomplete="off"
+          class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+        />
+      </label>
+      <div class="mt-4 flex gap-2">
+        <button id="load-btn" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Load account</button>
+        <button id="clear-btn" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300">Clear</button>
+      </div>
+      <p id="key-form-msg" class="mt-2 hidden text-xs text-rose-700"></p>
+    </div>
+
+    <div id="account-panel" class="mt-6 hidden space-y-6">
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6">
+        <h2 class="text-xl font-bold text-slate-900">Plan & usage</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500">Plan</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900" id="plan-name">—</p>
+            <p class="mt-1 text-xs text-slate-500" id="plan-status">—</p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500">Used this month</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900" id="usage-used">—</p>
+            <p class="mt-1 text-xs text-slate-500" id="usage-quota">—</p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500">Burst limit</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900" id="usage-burst">—</p>
+            <p class="mt-1 text-xs text-slate-500">requests / minute</p>
+          </div>
+        </div>
+        <div class="mt-4 h-2 w-full overflow-hidden rounded-full bg-white">
+          <div id="usage-bar" class="h-2 rounded-full bg-emerald-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900">Manage plan</h2>
+        <p class="mt-1 text-sm text-slate-600">Update card, change plan, or cancel via the Stripe billing portal. We never see your card details.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button id="manage-btn" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Manage in Stripe portal</button>
+        </div>
+        <div class="mt-4">
+          <p class="text-sm font-medium text-slate-700">Or upgrade directly:</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button data-plan="builder" class="upgrade-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">Builder £29/mo</button>
+            <button data-plan="pro" class="upgrade-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">Pro £99/mo</button>
+            <button data-plan="business" class="upgrade-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">Business £349/mo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900">API key</h2>
+        <dl class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between"><dt class="text-slate-500">Key ID</dt><dd id="key-id" class="font-mono text-slate-900">—</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">Created</dt><dd id="key-created" class="text-slate-900">—</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">Last used</dt><dd id="key-lastused" class="text-slate-900">—</dd></div>
+        </dl>
+        <p class="mt-3 text-xs text-slate-500">Need another key? Self-serve key rotation ships next.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const K = 'wagecheck_api_key';
+    const input = document.getElementById('api-key-input') as HTMLInputElement;
+    const loadBtn = document.getElementById('load-btn') as HTMLButtonElement;
+    const clearBtn = document.getElementById('clear-btn') as HTMLButtonElement;
+    const msg = document.getElementById('key-form-msg') as HTMLElement;
+    const panel = document.getElementById('account-panel') as HTMLElement;
+
+    const planName = document.getElementById('plan-name') as HTMLElement;
+    const planStatus = document.getElementById('plan-status') as HTMLElement;
+    const usageUsed = document.getElementById('usage-used') as HTMLElement;
+    const usageQuota = document.getElementById('usage-quota') as HTMLElement;
+    const usageBurst = document.getElementById('usage-burst') as HTMLElement;
+    const usageBar = document.getElementById('usage-bar') as HTMLElement;
+    const keyId = document.getElementById('key-id') as HTMLElement;
+    const keyCreated = document.getElementById('key-created') as HTMLElement;
+    const keyLastUsed = document.getElementById('key-lastused') as HTMLElement;
+    const manageBtn = document.getElementById('manage-btn') as HTMLButtonElement;
+
+    const saved = localStorage.getItem(K);
+    if (saved) input.value = saved;
+
+    function setMsg(text: string) {
+      msg.textContent = text;
+      msg.classList.remove('hidden');
+    }
+    function clearMsg() { msg.classList.add('hidden'); msg.textContent = ''; }
+
+    async function loadUsage(key: string) {
+      clearMsg();
+      try {
+        const r = await fetch('/api/account/usage', { headers: { Authorization: `Bearer ${key}` } });
+        const data = await r.json();
+        if (!r.ok || !data.success) {
+          setMsg(data.error || 'Failed to load account.');
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+        planName.textContent = data.plan_name;
+        planStatus.textContent = `Status: ${data.status}`;
+        usageUsed.textContent = data.usage.used.toLocaleString();
+        usageQuota.textContent = `of ${data.usage.quota.toLocaleString()} / month`;
+        usageBurst.textContent = data.usage.rate_limit_per_minute.toLocaleString();
+        const pct = Math.min(100, Math.round((data.usage.used / Math.max(1, data.usage.quota)) * 100));
+        usageBar.style.width = `${pct}%`;
+        keyId.textContent = data.key.key_id;
+        keyCreated.textContent = new Date(data.key.created_at).toLocaleString();
+        keyLastUsed.textContent = data.key.last_used_at ? new Date(data.key.last_used_at).toLocaleString() : 'never';
+      } catch (e: any) {
+        setMsg('Network error: ' + (e?.message ?? 'unknown'));
+      }
+    }
+
+    loadBtn.addEventListener('click', () => {
+      const key = input.value.trim();
+      if (!key.startsWith('wc_')) { setMsg('That does not look like a Wagecheck API key.'); return; }
+      try { localStorage.setItem(K, key); } catch (_) {}
+      loadUsage(key);
+    });
+    clearBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(K); } catch (_) {}
+      input.value = '';
+      panel.classList.add('hidden');
+      clearMsg();
+    });
+
+    manageBtn.addEventListener('click', async () => {
+      const key = input.value.trim();
+      try {
+        const r = await fetch('/api/billing/portal', { method: 'POST', headers: { Authorization: `Bearer ${key}` } });
+        const data = await r.json();
+        if (r.ok && data.url) window.location.href = data.url;
+        else setMsg(data.error || 'Could not open billing portal.');
+      } catch (e: any) { setMsg('Network error: ' + (e?.message ?? 'unknown')); }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.upgrade-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const key = input.value.trim();
+        const plan = btn.dataset.plan;
+        try {
+          const r = await fetch('/api/billing/upgrade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+            body: JSON.stringify({ plan }),
+          });
+          const data = await r.json();
+          if (r.ok && data.url) window.location.href = data.url;
+          else setMsg(data.error || 'Could not start upgrade.');
+        } catch (e: any) { setMsg('Network error: ' + (e?.message ?? 'unknown')); }
+      });
+    });
+
+    // Auto-load if we already have a key saved on this device.
+    if (saved) loadUsage(saved);
+  </script>
+</Layout>
