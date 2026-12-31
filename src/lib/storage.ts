@@ -86,6 +86,7 @@ class MemoryStore implements KVStore {
 class VercelKVStore implements KVStore {
   private base: string;
   private headers: Record<string, string>;
+  private debugTokenPrefix: string;
 
   constructor() {
     // Resolve env var name at construction time so Upstash's
@@ -101,10 +102,16 @@ class VercelKVStore implements KVStore {
       throw new Error('KV env vars not set (looked for KV_REST_API_URL/TOKEN or *_KV_REST_API_URL/TOKEN).');
     }
     this.base = process.env[urlVar]!;
+    const token = process.env[tokenVar]!;
     this.headers = {
-      Authorization: `Bearer ${process.env[tokenVar]}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     };
+    // DEBUG: surface the env var name + token prefix on first use so we
+    // can see in Vercel logs whether the right env var is wired up.
+    // Lasts only while debugging Block 1; remove after.
+    this.debugTokenPrefix = token.slice(0, 8);
+    console.log(`[KV DEBUG] urlVar=${urlVar} tokenVar=${tokenVar} tokenPrefix=${this.debugTokenPrefix} tokenLen=${token.length}`);
   }
 
   private async call(cmd: unknown[]): Promise<unknown> {
