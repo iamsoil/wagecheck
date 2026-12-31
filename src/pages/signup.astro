@@ -9,9 +9,12 @@ const selectedPlan = (validPaidPlans as string[]).includes(planParam) ? planPara
 const tier = TIERS[selectedPlan as keyof typeof TIERS];
 
 const title = 'Sign up — Wagecheck API';
-const description = `Create a free Wagecheck API account in seconds. ${
-  selectedPlan === 'free' ? 'No card needed.' : `Upgrade to ${tier.name} (£${tier.monthlyPriceGbp}/mo) after signup.`
-}`;
+let description: string;
+if (selectedPlan === 'free') {
+  description = 'Create a free Wagecheck API account in seconds. No card needed.';
+} else {
+  description = 'Create a free Wagecheck API account in seconds. Upgrade to ' + tier.name + ' (£' + tier.monthlyPriceGbp + '/mo) after signup.';
+}
 ---
 
 <Layout title={title} description={description} breadcrumbName="Sign up">
