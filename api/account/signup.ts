@@ -16,11 +16,11 @@
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sendJson, CORS_HEADERS } from './_lib';
-import { getStripe, isStripeConfigured } from '../src/lib/stripe-client';
-import { getStore, KEYS, CustomerRecord, ApiKeyRecord } from '../src/lib/storage';
-import { generateRawKey, hashKey, KEY_PREFIX_LIVE, KEY_PREFIX_TEST } from '../src/lib/api-auth';
-import { tierForCustomerPlan, PlanId } from '../src/lib/api-tiers';
+import { sendJson, CORS_HEADERS } from '../_lib';
+import { getStripe, isStripeConfigured } from '../../src/lib/stripe-client';
+import { getStore, KEYS, CustomerRecord, ApiKeyRecord } from '../../src/lib/storage';
+import { generateRawKey, hashKey, KEY_PREFIX_LIVE, KEY_PREFIX_TEST } from '../../src/lib/api-auth';
+import { tierForCustomerPlan, PlanId } from '../../src/lib/api-tiers';
 
 interface SignupBody {
   email?: string;
