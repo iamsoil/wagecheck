@@ -28,6 +28,11 @@ export interface KVStore {
   claimIfNew(key: string, value: string, opts?: { exSeconds?: number }): Promise<boolean>;
   del(key: string): Promise<void>;
   incr(key: string, by?: number): Promise<number>;
+  /**
+   * Returns up to `limit` keys matching the given prefix. Used by the
+   * webhook event-log debug endpoint to list processed Stripe events.
+   */
+  listByPrefix(prefix: string, limit?: number): Promise<string[]>;
   close(): Promise<void>;
 }
 
@@ -84,6 +89,17 @@ class MemoryStore implements KVStore {
 
   async close(): Promise<void> {
     this.map.clear();
+  }
+
+  async listByPrefix(prefix: string, limit = 100): Promise<string[]> {
+    const out: string[] = [];
+    for (const [k, v] of this.map) {
+      if (!k.startsWith(prefix)) continue;
+      if (v.expiresAt && v.expiresAt < Date.now()) continue;
+      out.push(k);
+      if (out.length >= limit) break;
+    }
+    return out;
   }
 }
 
@@ -186,6 +202,24 @@ class SupabaseStore implements KVStore {
 
   async close(): Promise<void> {
     /* no-op for HTTP client */
+  }
+
+  async listByPrefix(prefix: string, limit = 100): Promise<string[]> {
+    // Supabase: query the wc_kv table with a LIKE on the key column.
+    // Note: `key` is the primary key (text), so this scans but is fine for
+    // small diagnostic listings (< few thousand rows).
+    const likePattern = `${prefix}%`;
+    const { data, error } = await this.client
+      .from('wc_kv')
+      .select('key, expires_at')
+      .like('key', likePattern)
+      .limit(limit);
+    if (error) throw new Error(`Supabase listByPrefix error: ${error.message}`);
+    if (!data) return [];
+    const now = Date.now();
+    return data
+      .filter((r: any) => !r.expires_at || new Date(r.expires_at).getTime() > now)
+      .map((r: any) => r.key as string);
   }
 }
 

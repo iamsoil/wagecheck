@@ -1,0 +1,130 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const title = 'Bonus Tax UK 2026/27: How Much of Your Bonus Do You Actually Keep? | wagecheck';
+const description = 'A UK guide to how bonuses are taxed in 2026/27 — why your March bonus hits your wallet harder than the same amount in salary, the £100,000 60% trap, and what BIK looks like for sign-on fees.';
+const published = '2 January 2027';
+---
+
+<Layout title={title} description={description} breadcrumbName="Bonus Tax Guide">
+  <section class="bg-gradient-to-br from-emerald-50 via-white to-lime-50">
+    <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-16">
+      <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">Guide</p>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+        Bonus Tax UK 2026/27: <span class="font-display italic text-emerald-600">How Much Do You Actually Keep?</span>
+      </h1>
+      <p class="mt-4 text-lg leading-8 text-slate-600">
+        Bonuses are taxed differently to salary — sometimes harshly. This guide covers how your bonus is paid through PAYE, why it can land you in the 60% effective-rate trap, and how to model what you'll actually take home.
+      </p>
+      <p class="mt-2 text-sm text-slate-500">Last updated: {published} · Tax year 2026/27</p>
+    </div>
+  </section>
+
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="prose prose-slate max-w-none space-y-8 text-base leading-7 text-slate-700">
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">The short answer</h2>
+        <p>
+          A £5,000 bonus paid on top of a £60,000 salary doesn't keep you £5,000 richer. Income Tax and National Insurance are calculated on your <em>combined</em> earnings for the pay period, so a bonus paid alongside your regular salary pushes you up the tax bands for that month. For most employees the effective rate on a bonus is similar to your marginal rate — but if a bonus tips you over £100,000 of total income, part of it is taxed at an effective 60% because the personal allowance starts to taper.
+        </p>
+        <p>
+          Below we walk through three worked examples for 2026/27: a £5,000 bonus on £50k salary, a £20,000 bonus on £90k salary, and a bonus that pushes someone over £100,000 into the 60% trap.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">How bonuses are taxed through PAYE</h2>
+        <p>
+          Your employer adds your bonus to the pay it processes in the same payroll run and calculates tax on the total. So if you earn £4,167 a month and receive a £5,000 bonus in March, the £9,167 March pay packet is taxed on the same 2026/27 bands as usual:
+        </p>
+        <ul class="mt-4 ml-6 list-disc space-y-2">
+          <li>Personal Allowance: £12,570 (free)</li>
+          <li>Basic rate 20%: £12,571 to £50,270</li>
+          <li>Higher rate 40%: £50,271 to £125,140</li>
+          <li>Additional rate 45%: above £125,140</li>
+          <li>National Insurance: 8% from £12,570 to £50,270, 2% above</li>
+        </ul>
+        <p>
+          There is no separate "bonus tax rate". The bonus just gets lumped in. In practice your employer may use HMRC's <strong>week 1 / month 1</strong> method (so a March bonus is treated as if you earn that much every month, not just in March), or the <strong>cumulative</strong> method (so only the difference above your usual pay is pushed up the bands). Week-1/month-1 often over-withholds, so you'll get a refund at year-end if that's what your employer used.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Example 1: £5,000 bonus on a £50,000 salary (England, no pension)</h2>
+        <p>
+          Annual gross: £55,000. Take-home on the bonus alone (using the cumulative method for simplicity):
+        </p>
+        <ul class="mt-4 ml-6 list-disc space-y-2">
+          <li>Income Tax on the bonus: £5,000 × 40% = £2,000 (the £5,000 falls entirely in the higher-rate band)</li>
+          <li>National Insurance on the bonus: £5,000 × 2% = £100 (above the £50,270 NI threshold)</li>
+          <li>Net bonus in your pocket: <strong>£2,900</strong></li>
+        </ul>
+        <p>
+          Effective rate on the bonus: <strong>42%</strong>. Compared with the same £5,000 paid as regular salary (which would be partly at 20% basic rate and only the top slice at 40%), a one-off bonus costs you more in tax.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Example 2: £20,000 bonus on a £90,000 salary</h2>
+        <p>
+          Annual gross: £110,000. The whole bonus sits in the higher-rate band:
+        </p>
+        <ul class="mt-4 ml-6 list-disc space-y-2">
+          <li>Income Tax: £20,000 × 40% = £8,000</li>
+          <li>National Insurance: £20,000 × 2% = £400</li>
+          <li>Net bonus: <strong>£11,600</strong></li>
+        </ul>
+        <p>
+          Same effective rate (~42%) but a much bigger absolute hit. If the bonus would tip you above £100,000 of total income, read on — this is where it gets ugly.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Example 3: The £100,000 personal allowance taper (the 60% trap)</h2>
+        <p>
+          Between £100,000 and £125,140 of <strong>adjusted net income</strong>, your £12,570 Personal Allowance tapers by £1 for every £2 you earn above £100,000. Above £125,140 the allowance is gone entirely. That means every £1 of the taper zone effectively costs you 60% in combined tax — 40% Income Tax on the income itself, plus 20% Income Tax recovered through the lost allowance. Add 2% NI and the headline effective rate on bonuses paid while crossing this band is around 62%.
+        </p>
+        <p>
+          Concretely: a £10,000 bonus on top of a £98,000 salary takes your income to £108,000. The Personal Allowance tapers from £12,570 down to £6,570. The bonus ends up taxed at an effective rate of around 60% on the first £8,000 (which sits in the taper zone) and 42% on the rest.
+        </p>
+        <p>
+          The well-known workaround: <strong>pension sacrifice</strong>. Sacrificing the bonus into your workplace pension reduces your "adjusted net income" for the taper calculation but doesn't actually reduce your employer pension contribution. Most employers' pension schemes allow this — ask HR whether "bonus sacrifice" or "salary exchange" is available.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Bonus vs salary sacrifice: modelling it</h2>
+        <p>
+          The quick mental model: every £1,000 you sacrifice into your pension saves roughly:
+        </p>
+        <ul class="mt-4 ml-6 list-disc space-y-2">
+          <li>£200 Income Tax if you're a basic-rate taxpayer</li>
+          <li>£400 if you're a higher-rate taxpayer</li>
+          <li>£450+ if you're an additional-rate taxpayer</li>
+          <li>£80 National Insurance (employee side) on earnings above the NI threshold</li>
+          <li>£150 NI (employer side) — but this is your employer's saving, not yours</li>
+        </ul>
+        <p>
+          If your employer's scheme runs on relief-at-source (most do), the pension also gets basic-rate tax relief added by HMRC — so £100 sacrificed into your pension actually becomes £125 invested, before any extra relief you claim through Self Assessment.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-slate-900">Worked it out yet?</h2>
+        <p>
+          Use the <a href="/bonus-calculator/" class="font-semibold text-emerald-700 hover:text-emerald-800 underline">bonus calculator</a> to model your specific bonus. It handles tax code, pension contribution, student loan plan and Scottish vs rUK rates so you can see what your March payslip will actually look like before HR runs payroll.
+        </p>
+        <p class="mt-4">
+          Or use the <a href="/salary-calculator/" class="font-semibold text-emerald-700 hover:text-emerald-800 underline">salary calculator</a> to model a salary-sacrificed version of your bonus and compare net pay.
+        </p>
+      </section>
+
+      <section class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-6">
+        <h2 class="text-xl font-bold text-slate-900">A note on sign-on fees and relocation bonuses</h2>
+        <p class="mt-2">
+          Some employers pay sign-on fees and relocation bonuses as <strong>benefits in kind (BIK)</strong> rather than cash. BIK is taxed via your tax code (it increases your taxable income for the year) but is not subject to employee National Insurance. The employer's NI saving makes BIK popular for one-off payments. If your offer letter mentions a "non-pensionable bonus" or "sign-on payment", ask which bucket it falls into — they cost you different amounts in tax.
+        </p>
+      </section>
+    </div>
+  </article>
+</Layout>
