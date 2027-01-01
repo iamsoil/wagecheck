@@ -13,6 +13,13 @@ const description = 'Manage your Wagecheck API account, check usage, and update 
       Paste your API key once and we'll remember it on this device. Rotate by issuing a new key from your account panel.
     </p>
 
+    <div id="recovered-banner" class="mt-8 hidden rounded-2xl border border-amber-200 bg-amber-50 p-6">
+      <p class="text-sm font-semibold text-amber-900">New API key issued</p>
+      <p class="mt-1 text-xs text-amber-800">Save it now — we won't show it again. The previous key has been revoked.</p>
+      <pre id="recovered-key" class="mt-3 overflow-x-auto rounded-lg bg-white p-3 text-xs font-mono text-slate-900"></pre>
+      <p id="recovered-meta" class="mt-2 text-xs text-amber-800"></p>
+    </div>
+
     <div id="key-form" class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <label class="block">
         <span class="block text-sm font-medium text-slate-700">API key</span>
@@ -178,7 +185,41 @@ const description = 'Manage your Wagecheck API account, check usage, and update 
       });
     });
 
+    // Recovery link handling — if we landed on /dashboard/?recover=<token>,
+    // auto-call claim-recovery to mint a new key and surface it.
+    const recoveredBanner = document.getElementById('recovered-banner') as HTMLElement;
+    const recoveredKey = document.getElementById('recovered-key') as HTMLElement;
+    const recoveredMeta = document.getElementById('recovered-meta') as HTMLElement;
+    async function handleRecoverToken(token: string) {
+      try {
+        const r = await fetch('/api/account/claim-recovery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        const data = await r.json();
+        if (!r.ok || !data.success) {
+          setMsg(data.error || 'Recovery link failed.');
+          return;
+        }
+        recoveredBanner.classList.remove('hidden');
+        recoveredKey.textContent = data.api_key;
+        recoveredMeta.textContent = `Customer: ${data.customer_id} · Plan: ${data.plan} · Key ID: ${data.key_id}`;
+        // Populate the form so the user can immediately see their account.
+        input.value = data.api_key;
+        try { localStorage.setItem(K, data.api_key); } catch (_) {}
+        loadUsage(data.api_key);
+        // Clean up the URL so a refresh doesn't replay the claim.
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (e: any) {
+        setMsg('Network error during recovery: ' + (e?.message ?? 'unknown'));
+      }
+    }
+    const recoverToken = new URLSearchParams(window.location.search).get('recover');
+    if (recoverToken) handleRecoverToken(recoverToken);
+
     // Auto-load if we already have a key saved on this device.
-    if (saved) loadUsage(saved);
+    if (saved && !recoverToken) loadUsage(saved);
   </script>
 </Layout>

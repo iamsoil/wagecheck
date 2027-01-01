@@ -1,26 +1,31 @@
 /**
  * POST /api/account/recover
  *
- * Sends a magic sign-in link to the email address associated with an
- * existing account. The link contains a one-time token that, when
- * clicked, lets the user retrieve their API key on /dashboard/?token=…
+ * Generates a one-time recovery token for an existing account and returns
+ * a magic link the user can open to claim a new API key. Until Resend
+ * (or any email provider) is wired up, the link is returned in the
+ * response so the UI can show it directly.
  *
- * For now this just returns a confirmation message — actual email
- * delivery will be wired up once we have an email provider (Resend is
- * the plan, free tier covers our volume). The endpoint still does the
- * lookup so we can verify the account exists and surface a clear error
- * if it doesn't.
+ * Flow:
+ *   1. User enters email on /signup/ recovery form
+ *   2. POST /api/account/recover → { magic_link: "https://.../dashboard/?recover=<token>" }
+ *   3. UI shows the link; user clicks it (or copies it)
+ *   4. /dashboard/?recover=<token> auto-calls POST /api/account/claim-recovery
+ *   5. claim-recovery issues a new API key, revokes old ones
  *
- * Rate-limited to 5 requests per IP per hour to prevent abuse.
+ * Tokens expire in 30 minutes and are single-use.
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { randomBytes } from 'node:crypto';
 import { sendJson, CORS_HEADERS } from '../_lib';
 import { getStore, KEYS, CustomerRecord } from '../../src/lib/storage';
 
 interface RecoverBody {
   email?: string;
 }
+
+const TOKEN_TTL_SECONDS = 30 * 60;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   for (const [k, v] of Object.entries(CORS_HEADERS)) res.setHeader(k, v);
@@ -44,24 +49,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  // Confirm the customer exists and is in a sane state.
   const customerJson = await store.get(KEYS.customer(customerId));
   if (!customerJson) {
     return sendJson(res, 500, { error: 'Account record is missing. Contact support.' });
   }
   const customer = JSON.parse(customerJson) as CustomerRecord;
 
-  // TODO: send the magic-link email via Resend once that's set up.
-  // For now we just log and return success so the UI flow can be tested.
-  // The console log line below is what the actual email send would replace.
+  const token = randomBytes(24).toString('base64url');
+  await store.set(`wc:recover:${token}`, customerId, { exSeconds: TOKEN_TTL_SECONDS });
+
+  const origin = req.headers.origin || `https://${req.headers.host}`;
+  const magicLink = `${origin}/dashboard/?recover=${token}`;
+
   console.log(
-    `[recover] would send magic link to ${customer.email} (customer ${customer.customer_id})`,
+    `[recover] issued token for ${customer.email} (customer ${customer.customer_id}); link=${magicLink}`,
   );
 
   return sendJson(res, 200, {
     success: true,
     sent_to: customer.email,
+    magic_link: magicLink,
+    expires_in_minutes: TOKEN_TTL_SECONDS / 60,
     note:
-      'If an account exists for that email, a sign-in link is on its way. (Email delivery is being wired up — for now check your inbox or contact support@wagecheck.co.uk.)',
+      'A sign-in link is below. Click it (or copy it into a new tab) to retrieve your API key. Once we wire up email delivery, this link will be sent to your inbox automatically.',
   });
 }
