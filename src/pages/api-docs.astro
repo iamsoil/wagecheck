@@ -51,11 +51,12 @@ function icon(svg: string, cls: string): string {
       <div class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div class="flex items-center justify-between">
           <h3 class="text-xl font-bold text-slate-900">Developer / Free Tier</h3>
-          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Live Now</span>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Live Now</span>
         </div>
         <p class="mt-4 text-4xl font-extrabold text-slate-900">£0 <span class="text-base font-normal text-slate-500">/ forever</span></p>
         <ul class="mt-6 space-y-3 text-sm text-slate-600">
-          <li class="flex items-center gap-2"><Fragment set:html={icon(Check, 'w-4 h-4 text-emerald-600')} /> 10 requests per minute per IP address</li>
+          <li class="flex items-center gap-2"><Fragment set:html={icon(Check, 'w-4 h-4 text-emerald-600')} /> 1,000 requests / month (shared burst pool)</li>
+          <li class="flex items-center gap-2"><Fragment set:html={icon(Check, 'w-4 h-4 text-emerald-600')} /> 60 requests / minute per IP address</li>
           <li class="flex items-center gap-2"><Fragment set:html={icon(Check, 'w-4 h-4 text-emerald-600')} /> Full access to <code>/api/tax</code> and <code>/api/stamp-duty</code></li>
           <li class="flex items-center gap-2"><Fragment set:html={icon(Check, 'w-4 h-4 text-emerald-600')} /> 2026/27 HMRC Tax Year rates</li>
           <li class="flex items-center gap-2"><Fragment set:html={icon(Check, 'w-4 h-4 text-emerald-600')} /> No API key, no sign-up, no email address</li>
@@ -65,16 +66,21 @@ function icon(svg: string, cls: string): string {
         </div>
       </div>
 
-      <div class="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6">
-        <h3 class="text-sm font-bold text-slate-900">There is no paid tier</h3>
+      <div class="mt-8 max-w-2xl rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-emerald-50 p-6">
+        <h3 class="text-base font-bold text-slate-900">Need more? Paid tiers available</h3>
         <p class="mt-2 text-sm leading-6 text-slate-600">
-          We do not sell API access, so there is nothing to buy and no key to request — every
-          endpoint above is free, with no account and no payment details. If you need a higher
-          rate limit, a service-level agreement, or batch calculations, tell us what you are
-          building via the <a href="/contact/" class="font-semibold text-emerald-600 hover:text-emerald-700">contact page</a>
-          and we will work out what is possible.
+          For production fintech, payroll, HR, and comparison apps, we sell paid plans with dedicated quotas and higher rate limits. Starting at £29/month — sign up, get an API key instantly, and pay only when you're ready to upgrade.
         </p>
-        <p class="mt-4 text-sm leading-6 text-slate-600">
+        <div class="mt-5">
+          <a href="/pricing/" class="inline-flex items-center rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+            See pricing &amp; plans →
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6">
+        <h3 class="text-sm font-bold text-slate-900">OpenAPI spec</h3>
+        <p class="mt-2 text-sm leading-6 text-slate-600">
           The full request and response schemas are published as an OpenAPI 3.1 spec at
           <a href="/openapi.json" class="font-semibold text-emerald-600 hover:text-emerald-700">/openapi.json</a>.
         </p>

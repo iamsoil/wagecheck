@@ -77,24 +77,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           pro: process.env.STRIPE_PRICE_PRO,
           business: process.env.STRIPE_PRICE_BUSINESS,
         }[plan];
-        if (!priceEnv) {
-          return sendJson(res, 500, {
-            error: `Stripe price for plan ${plan} is not configured. Set STRIPE_PRICE_${plan.toUpperCase()} in the environment.`,
-          });
+        if (priceEnv) {
+          const origin = req.headers.origin || `https://${req.headers.host}`;
+          try {
+            const session = await stripe.checkout.sessions.create({
+              mode: 'subscription',
+              customer: customer.id,
+              line_items: [{ price: priceEnv, quantity: 1 }],
+              success_url: `${origin}/dashboard?upgraded=1`,
+              cancel_url: `${origin}/pricing?cancelled=1`,
+              metadata: { wagecheck_customer_id: customerId, plan },
+            });
+            checkoutUrl = session.url;
+          } catch (checkoutErr: any) {
+            // Stripe Checkout creation failed (bad price ID, account mode mismatch, etc).
+            // Signup must still succeed — the user can retry the upgrade from /dashboard/.
+            console.warn(
+              `[signup] Stripe checkout session creation failed for plan=${plan} customer=${customerId}: ${checkoutErr?.message ?? checkoutErr}`,
+            );
+            checkoutUrl = null;
+          }
+        } else {
+          console.warn(`[signup] STRIPE_PRICE_${plan.toUpperCase()} is not set; skipping checkout creation`);
         }
-        const origin = req.headers.origin || `https://${req.headers.host}`;
-        const session = await stripe.checkout.sessions.create({
-          mode: 'subscription',
-          customer: customer.id,
-          line_items: [{ price: priceEnv, quantity: 1 }],
-          success_url: `${origin}/dashboard?upgraded=1`,
-          cancel_url: `${origin}/pricing?cancelled=1`,
-          metadata: { wagecheck_customer_id: customerId, plan },
-        });
-        checkoutUrl = session.url;
       }
     } catch (err: any) {
-      return sendJson(res, 502, { error: 'Stripe error: ' + (err?.message ?? 'unknown') });
+      // Stripe customer creation itself failed — still allow signup.
+      console.warn(`[signup] Stripe customer.create failed for ${email}: ${err?.message ?? err}`);
+      stripeCustomerId = null;
     }
   }
 
@@ -141,8 +151,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     api_key_prefix: testMode ? KEY_PREFIX_TEST : KEY_PREFIX_LIVE,
     key_id: keyId,
     checkout_url: checkoutUrl,
+    checkout_pending: !checkoutUrl && plan !== 'free',
     message: checkoutUrl
       ? 'Account created. Redirect to checkout_url to complete payment; your API key works immediately on the free tier.'
-      : 'Account created. Save your API key — it will not be shown again.',
+      : plan === 'free'
+      ? 'Account created. Save your API key — it will not be shown again.'
+      : 'Account created. Your API key works immediately on the free tier. We could not open Stripe Checkout — visit /dashboard/ to retry the upgrade once Stripe pricing is configured.',
   });
 }

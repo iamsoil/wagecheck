@@ -177,6 +177,8 @@ if (selectedPlan === 'free') {
         ok.classList.remove('hidden');
         okMsg.textContent = data.checkout_url
           ? `Account ready. Your API key works on the free tier immediately — finish payment to upgrade to ${plan}.`
+          : data.checkout_pending
+          ? `Account ready on the free tier. Stripe Checkout could not open (likely a price ID misconfigured on our side). Open /dashboard/ to retry the upgrade.`
           : 'Your account is live on the free tier. Upgrade any time from the dashboard.';
         keyEl.textContent = data.api_key;
         // Stash the key in localStorage so the dashboard can read it without
