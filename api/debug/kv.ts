@@ -1,11 +1,11 @@
 /**
  * GET /api/debug/kv
  *
- * Returns the env var state for the KV connection. Redacts all but the
- * first 6 and last 4 chars of any token so we can compare values without
- * leaking secrets in chat.
+ * Returns the env var state for the storage backend (now Supabase) plus
+ * Stripe creds. Redacts all but the first 6 and last 4 chars of any
+ * secret so we can compare values without leaking them in chat.
  *
- * DELETE THIS FILE once the KV auth issue is resolved.
+ * DELETE THIS FILE once signup is working end-to-end.
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
@@ -28,23 +28,28 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     return sendJson(res, 405, { error: 'Method Not Allowed. Use GET.' });
   }
 
-  // Find every env var that looks KV-related.
-  const kvRelated: Record<string, { present: boolean; len: number; prefix: string; suffix: string }> = {};
+  const storageEnv: Record<string, { present: boolean; len: number; prefix: string; suffix: string }> = {};
   for (const [name, value] of Object.entries(process.env)) {
     if (
       name === 'KV_REST_API_URL' ||
       name === 'KV_REST_API_TOKEN' ||
+      name === 'SUPABASE_URL' ||
+      name === 'SUPABASE_SERVICE_ROLE_KEY' ||
       name.endsWith('_KV_REST_API_URL') ||
       name.endsWith('_KV_REST_API_TOKEN')
     ) {
-      kvRelated[name] = redact(value);
+      storageEnv[name] = redact(value);
     }
   }
 
   return sendJson(res, 200, {
     success: true,
-    note: 'Diagnostic only. DELETE this endpoint after KV auth is working.',
-    kv_env_vars: kvRelated,
+    note: 'Diagnostic only. DELETE this endpoint once storage + signup are working.',
+    backend_resolved:
+      process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
+        ? 'supabase'
+        : 'memory',
+    storage_env_vars: storageEnv,
     stripe_env_vars: {
       STRIPE_SECRET_KEY: redact(process.env.STRIPE_SECRET_KEY),
       STRIPE_WEBHOOK_SECRET: redact(process.env.STRIPE_WEBHOOK_SECRET),

@@ -1,23 +1,23 @@
 /**
- * Storage abstraction for the wagecheck API monetisation layer.
+ * Storage abstraction for the wagecheck monetisation layer.
  *
- * Why this exists: Vercel KV is the production target, but the same
- * interface must work in local dev (no KV available) so we can build and
- * test without provisioning KV first. The interface is intentionally tiny
- * (get / set / delete / incr) so swapping the backend is one line.
+ * Backend: Supabase (Postgres) via the REST API. The KVStore interface
+ * (`get / set / del / incr`) is the same as before so callers don't need
+ * to change. Counter keys (`wc:counters:*`) route to a dedicated
+ * counters table for atomic increments.
  *
- * Backend resolution at module load:
- *   1. `KV_REST_API_URL` + `KV_REST_API_TOKEN` env vars set → Vercel KV.
- *   2. Otherwise → in-memory Map (dev only; per-serverless-instance, so
- *      data is NOT shared across instances and is lost on cold start).
+ * If Supabase env vars are not set, falls back to an in-memory Map
+ * (only useful for local dev — data won't persist across function
+ * instances).
  *
- * Never commit a real KV token. The env file lives at the deploy boundary
- * and is gitignored.
+ * Env vars:
+ *   - SUPABASE_URL
+ *   - SUPABASE_SERVICE_ROLE_KEY
  */
 
-type Backend = 'vercel-kv' | 'memory';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-interface KVStore {
+export interface KVStore {
   get(key: string): Promise<string | null>;
   set(key: string, value: string, opts?: { exSeconds?: number }): Promise<void>;
   del(key: string): Promise<void>;
@@ -25,25 +25,11 @@ interface KVStore {
   close(): Promise<void>;
 }
 
-function resolveBackend(): Backend {
-  // Vercel KV (retired) and Upstash for Redis both expose the same
-  // REST interface. The integration can name the env vars either:
-  //   - KV_REST_API_URL + KV_REST_API_TOKEN (the names this code uses),
-  //   - <CONNECTION_NAME>_KV_REST_API_URL + <…>_TOKEN (Upstash default).
-  // Accept either, and prefer the unprefixed form when both are set.
-  if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) return 'vercel-kv';
-  for (const key of Object.keys(process.env)) {
-    if (key.endsWith('_KV_REST_API_URL') && process.env[`${key.replace(/_URL$/, '_TOKEN')}`]) {
-      return 'vercel-kv';
-    }
-  }
-  return 'memory';
-}
+type Backend = 'supabase' | 'memory';
 
-function createStore(): KVStore {
-  const backend = resolveBackend();
-  if (backend === 'vercel-kv') return new VercelKVStore();
-  return new MemoryStore();
+function resolveBackend(): Backend {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) return 'supabase';
+  return 'memory';
 }
 
 class MemoryStore implements KVStore {
@@ -83,88 +69,102 @@ class MemoryStore implements KVStore {
   }
 }
 
-class VercelKVStore implements KVStore {
-  private base: string;
-  private headers: Record<string, string>;
-  private debugTokenPrefix: string;
+class SupabaseStore implements KVStore {
+  private client: SupabaseClient;
+  private counterPrefix = 'wc:counters:';
 
   constructor() {
-    // Resolve env var name at construction time so Upstash's
-    // <CONNECTION>_KV_REST_API_URL form is picked up alongside the
-    // plain KV_REST_API_URL form.
-    const urlVar =
-      process.env.KV_REST_API_URL ??
-      Object.keys(process.env).find((k) => k.endsWith('_KV_REST_API_URL'));
-    const tokenVar =
-      process.env.KV_REST_API_TOKEN ??
-      (urlVar ? process.env[urlVar.replace(/_URL$/, '_TOKEN')] : undefined);
-    if (!urlVar || !tokenVar) {
-      throw new Error('KV env vars not set (looked for KV_REST_API_URL/TOKEN or *_KV_REST_API_URL/TOKEN).');
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) {
+      throw new Error('SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing.');
     }
-    this.base = process.env[urlVar]!;
-    const token = process.env[tokenVar]!;
-    this.headers = {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    };
-    // DEBUG: surface the env var name + token prefix on first use so we
-    // can see in Vercel logs whether the right env var is wired up.
-    // Lasts only while debugging Block 1; remove after.
-    this.debugTokenPrefix = token.slice(0, 8);
-    console.log(`[KV DEBUG] urlVar=${urlVar} tokenVar=${tokenVar} tokenPrefix=${this.debugTokenPrefix} tokenLen=${token.length}`);
+    this.client = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
   }
 
-  private async call(cmd: unknown[]): Promise<unknown> {
-    const res = await fetch(`${this.base}`, {
-      method: 'POST',
-      headers: this.headers,
-      body: JSON.stringify(cmd),
-    });
-    if (!res.ok) {
-      const text = await res.text();
-      throw new Error(`Vercel KV error ${res.status}: ${text.slice(0, 200)}`);
-    }
-    const j = (await res.json()) as { result: unknown };
-    return j.result;
+  private isCounterKey(key: string): boolean {
+    return key.startsWith(this.counterPrefix);
+  }
+
+  private counterName(key: string): string {
+    return key.slice(this.counterPrefix.length);
   }
 
   async get(key: string): Promise<string | null> {
-    const r = await this.call(['GET', key]);
-    return r == null ? null : String(r);
+    if (this.isCounterKey(key)) {
+      const { data, error } = await this.client
+        .rpc('wc_get_counter', { counter_name: this.counterName(key) });
+      if (error) throw new Error(`Supabase get-counter error: ${error.message}`);
+      if (data == null) return null;
+      return String(data);
+    }
+    const { data, error } = await this.client
+      .from('wc_kv')
+      .select('value, expires_at')
+      .eq('key', key)
+      .maybeSingle();
+    if (error) throw new Error(`Supabase get error: ${error.message}`);
+    if (!data) return null;
+    if (data.expires_at && new Date(data.expires_at).getTime() < Date.now()) return null;
+    return data.value;
   }
 
   async set(key: string, value: string, opts?: { exSeconds?: number }): Promise<void> {
-    if (opts?.exSeconds) {
-      await this.call(['SET', key, value, 'EX', opts.exSeconds]);
-    } else {
-      await this.call(['SET', key, value]);
+    if (this.isCounterKey(key)) {
+      throw new Error(`Use incr() to modify a counter key: ${key}`);
     }
+    const expires_at = opts?.exSeconds ? new Date(Date.now() + opts.exSeconds * 1000).toISOString() : null;
+    const { error } = await this.client
+      .from('wc_kv')
+      .upsert({ key, value, expires_at }, { onConflict: 'key' });
+    if (error) throw new Error(`Supabase set error: ${error.message}`);
   }
 
   async del(key: string): Promise<void> {
-    await this.call(['DEL', key]);
+    if (this.isCounterKey(key)) {
+      const { error } = await this.client
+        .from('wc_counters')
+        .delete()
+        .eq('name', this.counterName(key));
+      if (error) throw new Error(`Supabase del-counter error: ${error.message}`);
+      return;
+    }
+    const { error } = await this.client.from('wc_kv').delete().eq('key', key);
+    if (error) throw new Error(`Supabase del error: ${error.message}`);
   }
 
   async incr(key: string, by = 1): Promise<number> {
-    return Number(await this.call(['INCRBY', key, by]));
+    if (!this.isCounterKey(key)) {
+      throw new Error(`SupabaseStore.incr requires wc:counters:... key, got: ${key}`);
+    }
+    const { data, error } = await this.client
+      .rpc('wc_incr_counter', { counter_name: this.counterName(key), increment_by: by });
+    if (error) throw new Error(`Supabase incr error: ${error.message}`);
+    if (data == null) throw new Error('Supabase incr returned null');
+    return Number(data);
   }
 
   async close(): Promise<void> {
-    /* nothing to close for HTTP-backed KV */
+    /* no-op for HTTP client */
   }
 }
 
-// Lazy singleton — the first call resolves the backend.
+function createStore(): KVStore {
+  const backend = resolveBackend();
+  if (backend === 'supabase') return new SupabaseStore();
+  return new MemoryStore();
+}
+
 let _store: KVStore | null = null;
 export function getStore(): KVStore {
   if (!_store) _store = createStore();
   return _store;
 }
 
-// --- Typed helpers for the records this app stores ---
-
 export interface CustomerRecord {
-  customer_id: string;            // wc:customer:{id}
+  customer_id: string;
   email: string;
   stripe_customer_id: string;
   stripe_subscription_id: string | null;
