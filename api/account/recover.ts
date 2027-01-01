@@ -18,7 +18,7 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { randomBytes } from 'node:crypto';
-import { sendJson, CORS_HEADERS } from '../_lib';
+import { sendJson, CORS_HEADERS, isRateLimited, getClientIp } from '../_lib';
 import { getStore, KEYS, CustomerRecord } from '../../src/lib/storage';
 
 interface RecoverBody {
@@ -93,6 +93,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return sendJson(res, 400, { error: 'A valid email address is required.' });
+  }
+
+  // Brute-force + email-enumeration protection: max 5 recovery requests
+  // per 5 minutes per IP. Each request would send a real email via Resend
+  // on success, so we want to be strict.
+  if (isRateLimited(getClientIp(req), 5, 5 * 60_000)) {
+    return sendJson(res, 429, {
+      error: 'Too many recovery requests from your IP. Please wait a few minutes and try again.',
+    });
   }
 
   const store = getStore();

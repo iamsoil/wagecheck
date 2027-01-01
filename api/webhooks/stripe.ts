@@ -70,6 +70,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return sendJson(res, 400, { error: 'Webhook signature verification failed: ' + (err?.message ?? 'unknown') });
   }
 
+  // Idempotency: Stripe retries webhooks up to 3 days. Each Stripe
+  // event has a unique id (event.id, "evt_…"); we claim it before
+  // processing so duplicate deliveries are no-ops. If processing throws
+  // we release the claim so the next retry can re-run.
+  const store = getStore();
+  const dedupeKey = `wc:webhook:event:${event.id}`;
+  const claimed = await store.claimIfNew(dedupeKey, '1', { exSeconds: 60 * 60 * 24 * 30 });
+  if (!claimed) {
+    return sendJson(res, 200, { received: true, duplicate: true });
+  }
+
   try {
     switch (event.type) {
       case 'checkout.session.completed': {
@@ -139,6 +150,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     return sendJson(res, 200, { received: true });
   } catch (err: any) {
+    // Release the claim so Stripe's retry can re-process this event.
+    try { await store.del(dedupeKey); } catch (_) { /* best-effort */ }
     return sendJson(res, 500, { error: 'Webhook handler error: ' + (err?.message ?? 'unknown') });
   }
 }

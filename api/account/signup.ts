@@ -16,7 +16,7 @@
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sendJson, CORS_HEADERS } from '../_lib';
+import { sendJson, CORS_HEADERS, isRateLimited, getClientIp } from '../_lib';
 import { getStripe, isStripeConfigured } from '../../src/lib/stripe-client';
 import { getStore, KEYS, CustomerRecord, ApiKeyRecord } from '../../src/lib/storage';
 import { generateRawKey, hashKey, KEY_PREFIX_LIVE, KEY_PREFIX_TEST } from '../../src/lib/api-auth';
@@ -42,6 +42,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return sendJson(res, 400, { error: 'A valid email address is required.' });
   }
   const plan: PlanId = VALID_PLANS.includes(body.plan as PlanId) ? (body.plan as PlanId) : 'free';
+
+  // Brute-force protection: max 5 new signups per 5 minutes per IP.
+  if (isRateLimited(getClientIp(req), 5, 5 * 60_000)) {
+    return sendJson(res, 429, {
+      error: 'Too many signup attempts from your IP. Please wait a few minutes and try again.',
+    });
+  }
 
   const store = getStore();
   const existingId = await store.get(KEYS.customerByEmail(email));

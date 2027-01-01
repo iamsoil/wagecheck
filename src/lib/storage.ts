@@ -20,6 +20,12 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 export interface KVStore {
   get(key: string): Promise<string | null>;
   set(key: string, value: string, opts?: { exSeconds?: number }): Promise<void>;
+  /**
+   * Atomically sets `key` to `value` only if `key` does not exist.
+   * Returns true if we claimed the key (this caller is the first), false
+   * if it was already present. Used by webhooks for idempotency.
+   */
+  claimIfNew(key: string, value: string, opts?: { exSeconds?: number }): Promise<boolean>;
   del(key: string): Promise<void>;
   incr(key: string, by?: number): Promise<number>;
   close(): Promise<void>;
@@ -50,6 +56,18 @@ class MemoryStore implements KVStore {
       value,
       expiresAt: opts?.exSeconds ? Date.now() + opts.exSeconds * 1000 : undefined,
     });
+  }
+
+  async claimIfNew(key: string, value: string, opts?: { exSeconds?: number }): Promise<boolean> {
+    const existing = this.map.get(key);
+    if (existing && (!existing.expiresAt || existing.expiresAt >= Date.now())) {
+      return false;
+    }
+    this.map.set(key, {
+      value,
+      expiresAt: opts?.exSeconds ? Date.now() + opts.exSeconds * 1000 : undefined,
+    });
+    return true;
   }
 
   async del(key: string): Promise<void> {
@@ -120,6 +138,26 @@ class SupabaseStore implements KVStore {
       .from('wc_kv')
       .upsert({ key, value, expires_at }, { onConflict: 'key' });
     if (error) throw new Error(`Supabase set error: ${error.message}`);
+  }
+
+  async claimIfNew(key: string, value: string, opts?: { exSeconds?: number }): Promise<boolean> {
+    if (this.isCounterKey(key)) {
+      throw new Error(`claimIfNew does not apply to counter keys: ${key}`);
+    }
+    const expires_at = opts?.exSeconds ? new Date(Date.now() + opts.exSeconds * 1000).toISOString() : null;
+    // upsert with ignoreDuplicates:true is atomic: if the key already
+    // exists, no row is returned and no error is raised. If the insert
+    // happened, `data` is a one-element array.
+    const { data, error } = await this.client
+      .from('wc_kv')
+      .upsert({ key, value, expires_at }, { onConflict: 'key', ignoreDuplicates: true })
+      .select('key');
+    if (error) {
+      // 23505 is unique-violation; treat as "already claimed" rather than throw.
+      if ((error as any).code === '23505') return false;
+      throw new Error(`Supabase claimIfNew error: ${error.message}`);
+    }
+    return Array.isArray(data) && data.length > 0;
   }
 
   async del(key: string): Promise<void> {
