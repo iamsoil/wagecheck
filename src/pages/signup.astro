@@ -17,19 +17,17 @@ if (selectedPlan === 'free') {
 }
 ---
 
-<Layout title={title} description={description} breadcrumbName="Sign up">
+<Layout title="Sign up — Wagecheck API" description="Create a free Wagecheck API account in seconds. Upgrade to a paid tier after signup if you picked one." breadcrumbName="Sign up">
   <section class="mx-auto max-w-xl px-4 py-16 sm:px-6 lg:px-8">
     <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">API signup</p>
     <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900">
       Create your account
     </h1>
-    <p class="mt-2 text-sm leading-6 text-slate-600">
-      {selectedPlan === 'free'
-        ? 'Free tier, no card. You can upgrade later from the dashboard.'
-        : `Sign up free, then pay £${tier.monthlyPriceGbp}/mo for the ${tier.name} plan on the next screen.`}
+    <p id="signup-blurb" class="mt-2 text-sm leading-6 text-slate-600">
+      Free tier, no card. You can upgrade later from the dashboard.
     </p>
 
-    <form id="signup-form" class="mt-8 space-y-4" data-plan={selectedPlan}>
+    <form id="signup-form" class="mt-8 space-y-4" data-plan="free">
       <label class="block">
         <span class="block text-sm font-medium text-slate-700">Email address</span>
         <input
