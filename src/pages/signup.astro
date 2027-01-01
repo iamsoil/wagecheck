@@ -72,6 +72,30 @@ if (selectedPlan === 'free') {
     <p class="mt-8 text-xs leading-5 text-slate-500">
       By creating an account you agree to our <a href="/terms/" class="font-semibold text-emerald-600 hover:text-emerald-700">terms of service</a> and <a href="/privacy-policy/" class="font-semibold text-emerald-600 hover:text-emerald-700">privacy policy</a>. The API returns tax estimates only — it is not financial or tax advice.
     </p>
+
+    <div class="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+      <p class="text-sm font-semibold text-slate-900">Already have an account?</p>
+      <p class="mt-1 text-sm leading-6 text-slate-600">
+        Lost your API key? Enter your email below and we'll send you a sign-in link.
+      </p>
+      <form id="recover-form" class="mt-4 flex flex-col gap-2 sm:flex-row">
+        <input
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          placeholder="you@example.com"
+          class="block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+        />
+        <button
+          type="submit"
+          class="rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+        >
+          Send sign-in link
+        </button>
+      </form>
+      <p id="recover-msg" class="mt-2 hidden text-xs"></p>
+    </div>
   </section>
 
   <script>
@@ -139,8 +163,17 @@ if (selectedPlan === 'free') {
           err.classList.remove('hidden');
           submit.disabled = false;
           submit.textContent = 'Create account';
+          // If the email is already registered, surface the recover form too.
+          if (data.code === 'email_exists') {
+            const recoverMsg = document.getElementById('recover-msg') as HTMLElement;
+            if (recoverMsg) {
+              recoverMsg.textContent = 'That email already has an account. Use the sign-in link form below to recover your API key.';
+              recoverMsg.classList.remove('hidden');
+              recoverMsg.classList.add('text-rose-700');
+            }
+          }
           return;
-        }
+          }
         ok.classList.remove('hidden');
         okMsg.textContent = data.checkout_url
           ? `Account ready. Your API key works on the free tier immediately — finish payment to upgrade to ${plan}.`
@@ -163,5 +196,45 @@ if (selectedPlan === 'free') {
         submit.textContent = 'Create account';
       }
     });
+
+    // Recovery form — for users who already have an account but lost
+    // their API key. Hits POST /api/account/recover.
+    const recoverForm = document.getElementById('recover-form') as HTMLFormElement;
+    const recoverMsg = document.getElementById('recover-msg') as HTMLElement;
+    if (recoverForm) {
+      recoverForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        recoverMsg.classList.add('hidden');
+        const emailInput = recoverForm.elements.namedItem('email') as HTMLInputElement;
+        const btn = recoverForm.querySelector('button[type=submit]') as HTMLButtonElement;
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        try {
+          const res = await fetch('/api/account/recover', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: emailInput.value.trim() }),
+          });
+          const data = await res.json();
+          recoverMsg.classList.remove('hidden');
+          if (res.ok && data.success) {
+            recoverMsg.classList.remove('text-rose-700');
+            recoverMsg.classList.add('text-emerald-700');
+            recoverMsg.textContent = data.note || 'If an account exists for that email, a sign-in link is on its way.';
+          } else {
+            recoverMsg.classList.remove('text-emerald-700');
+            recoverMsg.classList.add('text-rose-700');
+            recoverMsg.textContent = data.error || 'Could not send sign-in link. Try again or contact support.';
+          }
+        } catch (err: any) {
+          recoverMsg.classList.remove('hidden');
+          recoverMsg.classList.add('text-rose-700');
+          recoverMsg.textContent = 'Network error: ' + (err?.message ?? 'unknown');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send sign-in link';
+        }
+      });
+    }
   </script>
 </Layout>
