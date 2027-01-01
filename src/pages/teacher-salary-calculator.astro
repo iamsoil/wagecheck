@@ -190,10 +190,13 @@ function takeHomeYrFromGross(gross: number, pensionPct: number) {
             {allPoints.map((p) => {
               const salaryRest = p.salary.rest;
               const th = takeHomeYrFromGross(salaryRest, TPS_DEFAULT_PCT);
+              // Strip the id prefix from the label; if the label was just the id, leave a dash.
+              const stripped = p.label.replace(p.id, '').replace(/^\s*\(\s*/, '(').replace(/\s*\(\s*$/, '').trim();
+              const rangeCol = stripped === '' || stripped === p.id ? '—' : (stripped.startsWith('(') ? stripped : `(${stripped})`);
               return (
                 <tr>
                   <td class="px-4 py-3 font-semibold text-slate-900">{p.id}</td>
-                  <td class="px-4 py-3 text-slate-700">{p.label.replace(p.id, '').replace('()', '').trim() || p.label}</td>
+                  <td class="px-4 py-3 text-slate-700">{rangeCol}</td>
                   <td class="px-4 py-3 text-right font-mono text-slate-900">{gb(p.salary.rest)}</td>
                   <td class="px-4 py-3 text-right font-mono text-slate-600">{gb(p.salary.fringe)}</td>
                   <td class="px-4 py-3 text-right font-mono text-slate-600">{gb(p.salary.outer)}</td>
