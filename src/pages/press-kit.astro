@@ -1,0 +1,301 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Mail, ExternalLink, FileText, Calculator, TrendingUp, Users, Globe, Building2, BadgeCheck, Copy } from 'lucide-static';
+
+function icon(svg: string, cls: string): string {
+  return svg.replace('<svg', `<svg class="${cls}"`);
+}
+
+const title = 'Press Kit | wagecheck — UK Salary & Tax Calculators';
+const description = 'Press kit for wagecheck.co.uk — brand assets, boilerplate, key facts, calculator list and contact for journalists, bloggers and reviewers.';
+---
+
+<Layout title={title} description={description} breadcrumbName="Press Kit">
+  <section class="bg-gradient-to-br from-emerald-50 via-white to-lime-50">
+    <div class="mx-auto max-w-7xl px-4 py-10 md:py-14 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+        <div class="max-w-3xl">
+          <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">For journalists & partners</p>
+          <h1 class="mt-4 text-4xl font-display font-normal tracking-normal text-slate-900 sm:text-5xl">
+            Press kit for <span class="font-display italic text-emerald-600">wagecheck</span>
+          </h1>
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl">
+            Everything you need to write about or link to wagecheck — boilerplate copy, brand assets, calculator URLs and a direct line to the team.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-700">
+              <Fragment set:html={icon(FileText, 'h-4 w-4')} />
+              UK only
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-700">
+              <Fragment set:html={icon(Calculator, 'h-4 w-4')} />
+              17 calculators
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-700">
+              <Fragment set:html={icon(Globe, 'h-4 w-4')} />
+              Free, no signup
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-700">
+              <Fragment set:html={icon(TrendingUp, 'h-4 w-4')} />
+              Updated for 2026/27
+            </span>
+          </div>
+        </div>
+        <img src="/about.webp" alt="" width="234" height="230" loading="eager" decoding="async"
+          class="hidden h-auto w-[16.5rem] lg:block lg:w-[18rem]" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: KEY FACTS -->
+  <section class="bg-white py-12 md:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Key facts</h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Website</p>
+          <p class="mt-2 text-lg font-bold text-slate-900 break-all">wagecheck.co.uk</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Founded</p>
+          <p class="mt-2 text-lg font-bold text-slate-900">2025</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Coverage</p>
+          <p class="mt-2 text-lg font-bold text-slate-900">United Kingdom</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Audience</p>
+          <p class="mt-2 text-lg font-bold text-slate-900">UK employees, contractors &amp; students</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Language</p>
+          <p class="mt-2 text-lg font-bold text-slate-900">English (UK)</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Currency</p>
+          <p class="mt-2 text-lg font-bold text-slate-900">GBP (£)</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Pricing</p>
+          <p class="mt-2 text-lg font-bold text-emerald-700">Free to use</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-6">
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Business model</p>
+          <p class="mt-2 text-lg font-bold text-slate-900">Affiliate + paid API</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: BOILERPLATE -->
+  <section class="bg-slate-50 py-12 md:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Boilerplate</h2>
+      <p class="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+        Copy-paste any of these into your article, footer or "About" section.
+      </p>
+
+      <div class="mt-8 space-y-6">
+        <!-- Short -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Short (one sentence)</p>
+            <button data-copy="wagecheck is a free UK salary and tax calculator suite covering PAYE, National Insurance, pension, student loan, NHS and teacher pay scales, stamp duty and self-employment." class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+              <Fragment set:html={icon(Copy, 'h-3.5 w-3.5')} />
+              Copy
+            </button>
+          </div>
+          <p class="mt-3 text-base leading-7 text-slate-700">
+            wagecheck is a free UK salary and tax calculator suite covering PAYE, National Insurance, pension, student loan, NHS and teacher pay scales, stamp duty and self-employment.
+          </p>
+        </div>
+
+        <!-- Medium -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Medium (one paragraph)</p>
+            <button data-copy="wagecheck (wagecheck.co.uk) is a free UK salary and tax calculator site founded in 2025. It offers seventeen calculators covering take-home pay, National Insurance, pension contributions, student loan repayments, NHS Agenda for Change and Teachers' Pay Scales, stamp duty, mortgage affordability and self-employment tax. All calculators are free, require no sign-up, and are updated each April when HMRC publishes new rates. The site also publishes a free, public API for embedding pay calculations in third-party apps and offers paid tiers for high-volume commercial use." class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+              <Fragment set:html={icon(Copy, 'h-3.5 w-3.5')} />
+              Copy
+            </button>
+          </div>
+          <p class="mt-3 text-base leading-7 text-slate-700">
+            wagecheck (wagecheck.co.uk) is a free UK salary and tax calculator site founded in 2025. It offers seventeen calculators covering take-home pay, National Insurance, pension contributions, student loan repayments, NHS Agenda for Change and Teachers' Pay Scales, stamp duty, mortgage affordability and self-employment tax. All calculators are free, require no sign-up, and are updated each April when HMRC publishes new rates. The site also publishes a free, public API for embedding pay calculations in third-party apps and offers paid tiers for high-volume commercial use.
+          </p>
+        </div>
+
+        <!-- Long -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Long (full About paragraph)</p>
+            <button data-copy="wagecheck.co.uk is a free UK personal-finance tool suite that turns confusing payslip maths into plain English. Founded in 2025, the site covers every part of UK income: take-home pay for employees on PAYE, National Insurance for both employed and self-employed, pension contributions (including salary sacrifice and the £60,000 tapered annual allowance), student loan repayments under all four UK plans, NHS Agenda for Change bands 1-9, Teachers' Pay Scales M1-L43 across all four UK regions, stamp duty land tax in England &amp; Northern Ireland, mortgage affordability and self-employment tax under Making Tax Digital. Every rate and threshold is sourced from HMRC, the Department of Health and Social Care, the School Teachers' Review Body and HMRC's Stamp Duty Land Tax manual, and every calculator is rebuilt each April when the new tax year takes effect. wagecheck also publishes a developer API (REST, free tier with 60 requests/minute) and offers paid tiers for higher-volume commercial use. The site monetises through affiliate links (regulated, UK personal finance products only) and paid API access — never advertising." class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+              <Fragment set:html={icon(Copy, 'h-3.5 w-3.5')} />
+              Copy
+            </button>
+          </div>
+          <p class="mt-3 text-base leading-7 text-slate-700">
+            wagecheck.co.uk is a free UK personal-finance tool suite that turns confusing payslip maths into plain English. Founded in 2025, the site covers every part of UK income: take-home pay for employees on PAYE, National Insurance for both employed and self-employed, pension contributions (including salary sacrifice and the £60,000 tapered annual allowance), student loan repayments under all four UK plans, NHS Agenda for Change bands 1-9, Teachers' Pay Scales M1-L43 across all four UK regions, stamp duty land tax in England &amp; Northern Ireland, mortgage affordability and self-employment tax under Making Tax Digital. Every rate and threshold is sourced from HMRC, the Department of Health and Social Care, the School Teachers' Review Body and HMRC's Stamp Duty Land Tax manual, and every calculator is rebuilt each April when the new tax year takes effect. wagecheck also publishes a developer API (REST, free tier with 60 requests/minute) and offers paid tiers for higher-volume commercial use. The site monetises through affiliate links (regulated, UK personal finance products only) and paid API access — never advertising.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: CALCULATOR URLs -->
+  <section class="bg-white py-12 md:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Calculator URLs</h2>
+      <p class="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+        The URLs you can deep-link to in any article.
+      </p>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          { name: 'Salary after tax (UK)', url: '/salary-calculator/' },
+          { name: 'Self-employed tax', url: '/self-employed-tax-calculator/' },
+          { name: 'Stamp duty', url: '/stamp-duty-calculator/' },
+          { name: 'Mortgage affordability', url: '/mortgage-affordability/' },
+          { name: 'National minimum wage', url: '/national-minimum-wage/' },
+          { name: 'Pro-rata salary', url: '/pro-rata-calculator/' },
+          { name: 'Bonus tax', url: '/bonus-calculator/' },
+          { name: 'NHS salary (Agenda for Change)', url: '/nhs-salary-calculator/' },
+          { name: 'Teacher salary (M1–L43)', url: '/teacher-salary-calculator/' },
+          { name: 'Salary comparison', url: '/compare-salaries/' },
+          { name: 'Required salary for a target take-home', url: '/required-salary/' },
+          { name: 'REST API for developers', url: '/api-docs/' },
+        ].map((c) => (
+          <a href={c.url} class="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300 hover:shadow-sm">
+            <p class="text-sm font-semibold text-slate-900 group-hover:text-emerald-700">{c.name}</p>
+            <p class="mt-1 break-all text-xs text-slate-500">wagecheck.co.uk{c.url}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: BRAND -->
+  <section class="bg-slate-50 py-12 md:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Brand</h2>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <!-- Logo + colours -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <p class="text-sm font-semibold text-slate-900">Logo</p>
+          <p class="mt-1 text-xs text-slate-500">Right-click and "Save image as" to download.</p>
+          <div class="mt-6 flex flex-wrap items-center gap-6">
+            <div class="rounded-xl bg-slate-900 p-5">
+              <img src="/android-chrome-192x192.png" alt="wagecheck logo dark" width="96" height="96" class="h-24 w-24" />
+            </div>
+            <div class="rounded-xl bg-emerald-50 p-5">
+              <img src="/android-chrome-192x192.png" alt="wagecheck logo light" width="96" height="96" class="h-24 w-24" />
+            </div>
+            <div class="rounded-xl bg-white p-5 ring-1 ring-slate-200">
+              <img src="/android-chrome-192x192.png" alt="wagecheck logo neutral" width="96" height="96" class="h-24 w-24" />
+            </div>
+          </div>
+          <div class="mt-6">
+            <p class="text-sm font-semibold text-slate-900">Brand colours</p>
+            <div class="mt-3 flex flex-wrap gap-4">
+              <div class="flex items-center gap-2">
+                <span class="inline-block h-8 w-8 rounded-md" style="background:#059669"></span>
+                <span class="text-xs text-slate-700">#059669 <span class="text-slate-400">emerald-600</span></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-block h-8 w-8 rounded-md" style="background:#84cc16"></span>
+                <span class="text-xs text-slate-700">#84cc16 <span class="text-slate-400">lime-500</span></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-block h-8 w-8 rounded-md" style="background:#0f172a"></span>
+                <span class="text-xs text-slate-700">#0f172a <span class="text-slate-400">slate-900</span></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-block h-8 w-8 rounded-md" style="background:#f8fafc;box-shadow:inset 0 0 0 1px #cbd5e1"></span>
+                <span class="text-xs text-slate-700">#f8fafc <span class="text-slate-400">slate-50</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Typography -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <p class="text-sm font-semibold text-slate-900">Typography</p>
+          <p class="mt-1 text-xs text-slate-500">Headings: a clean modern sans (Inter / system). Body: system serif fallback.</p>
+          <div class="mt-6 space-y-3">
+            <p class="text-3xl font-bold tracking-tight text-slate-900">Take-home pay, made plain</p>
+            <p class="text-base leading-7 text-slate-600">Body copy — sentence case, generous line height, no jargon unless it earns its place.</p>
+          </div>
+          <div class="mt-6">
+            <p class="text-sm font-semibold text-slate-900">Wordmark</p>
+            <p class="mt-2 font-display text-2xl font-bold text-slate-900">
+              wage<span class="font-display italic text-emerald-600">check</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: TOPICS WE CAN QUOTE ON -->
+  <section class="bg-white py-12 md:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Topics we can quote on</h2>
+      <p class="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+        If you're writing about any of these and want a comment or data, drop us an email — we usually reply within a day.
+      </p>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          { t: 'UK Income Tax & National Insurance changes', d: 'Annual Budget changes, threshold freezes, tax code updates.' },
+          { t: 'The £100,000 personal allowance taper', d: 'The "60% trap" between £100k and £125,140.' },
+          { t: 'Salary sacrifice & pension tax relief', d: 'Opt-in salary exchange, cycle-to-work, employer NI savings.' },
+          { t: 'Student loan repayments (Plans 1, 2, 4, 5)', d: 'Threshold freezes, postgraduate loan, repayment timing.' },
+          { t: 'NHS Agenda for Change pay', d: 'Band rates, NHS pension % by band, on-call enhancements.' },
+          { t: 'Teachers’ Pay Scales (England, Scotland, Wales, NI)', d: 'M1–M6, U1–U3, leadership range, region allowances, TPS.' },
+          { t: 'Stamp Duty Land Tax (England & NI)', d: 'First-time buyer relief, additional dwellings surcharge, non-resident surcharge.' },
+          { t: 'Making Tax Digital for Income Tax', d: 'Quarterly updates, basis period reform, software choices.' },
+          { t: 'API pricing & indie developer tools', d: 'Free vs paid tier economics, rate limits, fair-use for personal finance APIs.' },
+        ].map((c) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-5">
+            <p class="text-sm font-semibold text-slate-900">{c.t}</p>
+            <p class="mt-1 text-xs leading-5 text-slate-600">{c.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: CONTACT -->
+  <section class="bg-emerald-50 py-12 md:py-16">
+    <div class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Press contact</h2>
+      <p class="mt-4 text-base leading-7 text-slate-700">
+        For interviews, quotes, embeds, partnerships or corrections, email:
+      </p>
+      <a href="mailto:hello@wagecheck.co.uk?subject=Press%20enquiry" class="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700">
+        <Fragment set:html={icon(Mail, 'h-5 w-5')} />
+        hello@wagecheck.co.uk
+      </a>
+      <p class="mt-4 text-sm text-slate-500">We aim to reply within one working day.</p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Copy buttons for boilerplate blocks
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const text = btn.getAttribute('data-copy') || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = btn.innerHTML;
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Copied';
+        setTimeout(() => (btn.innerHTML = original), 1500);
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+    });
+  });
+</script>
