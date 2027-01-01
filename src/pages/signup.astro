@@ -75,7 +75,38 @@ if (selectedPlan === 'free') {
   </section>
 
   <script>
+    // Tier info mirrored from src/lib/api-tiers.ts. Astro renders this
+    // page statically, so we can't import the module from a <script>
+    // tag — keep this in sync manually if the tier definitions change.
+    const TIER_INFO: Record<string, { name: string; monthlyPriceGbp: number }> = {
+      free:     { name: 'Free',     monthlyPriceGbp: 0   },
+      builder:  { name: 'Builder',  monthlyPriceGbp: 29  },
+      pro:      { name: 'Pro',      monthlyPriceGbp: 99  },
+      business: { name: 'Business', monthlyPriceGbp: 349 },
+    };
+    const VALID_PLANS = Object.keys(TIER_INFO);
+
+    // Read ?plan=… from the URL on every page load and update the form's
+    // data-plan attribute + the page blurb. Astro's static mode bakes
+    // searchParams at build time (always empty), so this has to be done
+    // client-side.
     const form = document.getElementById('signup-form') as HTMLFormElement;
+    const blurb = document.getElementById('signup-blurb') as HTMLElement;
+    function pickPlanFromUrl(): string {
+      const param = new URLSearchParams(window.location.search).get('plan') ?? 'free';
+      return (VALID_PLANS as string[]).includes(param) ? param : 'free';
+    }
+    function syncUiToPlan(plan: string) {
+      form.dataset.plan = plan;
+      const info = TIER_INFO[plan];
+      if (plan === 'free') {
+        blurb.textContent = 'Free tier, no card. You can upgrade later from the dashboard.';
+      } else {
+        blurb.textContent = `Sign up free, then pay £${info.monthlyPriceGbp}/mo for the ${info.name} plan on the next screen.`;
+      }
+    }
+    syncUiToPlan(pickPlanFromUrl());
+
     const result = document.getElementById('signup-result') as HTMLDivElement;
     const err = document.getElementById('signup-error') as HTMLDivElement;
     const ok = document.getElementById('signup-success') as HTMLDivElement;
@@ -91,7 +122,7 @@ if (selectedPlan === 'free') {
       result.classList.remove('hidden');
 
       const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
-      const plan = form.dataset.plan;
+      const plan = form.dataset.plan;  // always fresh from the URL
       const submit = form.querySelector('button[type=submit]') as HTMLButtonElement;
       submit.disabled = true;
       submit.textContent = 'Creating…';
