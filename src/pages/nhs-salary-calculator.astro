@@ -1,0 +1,409 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CalculatorHero from '../components/CalculatorHero.astro';
+import Accordion from '../components/Accordion.astro';
+import AffiliateSection from '../components/AffiliateSection.astro';
+
+// 2026/27 NHS Agenda for Change pay scales (England), effective 1 April 2026.
+// Source: NHS Employers – Pay scales for 2026/27. Cross-checked with
+// healthcareers.nhs.uk Agenda for Change pay rates (Apr 2026) and
+// nhsbandspay.com NHS pay bands 2026/27 (3.3% rise, accepted in full).
+const NHS_BANDS = [
+  { band: 2, label: 'Band 2', points: [{ name: 'Band 2', salary: 25272, pension: 6.5 }] },
+  {
+    band: 3,
+    label: 'Band 3',
+    points: [
+      { name: 'Band 3 (under 2 yrs)', salary: 25760, pension: 6.5 },
+      { name: 'Band 3 (2+ yrs)', salary: 27476, pension: 6.5 },
+    ],
+  },
+  {
+    band: 4,
+    label: 'Band 4',
+    points: [
+      { name: 'Band 4 (under 3 yrs)', salary: 28392, pension: 6.5 },
+      { name: 'Band 4 (3+ yrs)', salary: 31157, pension: 8.3 },
+    ],
+  },
+  {
+    band: 5,
+    label: 'Band 5',
+    points: [
+      { name: 'Band 5 entry', salary: 32073, pension: 8.3 },
+      { name: 'Band 5 intermediate (2–4 yrs)', salary: 34592, pension: 8.3 },
+      { name: 'Band 5 top (4+ yrs)', salary: 39043, pension: 9.8 },
+    ],
+  },
+  {
+    band: 6,
+    label: 'Band 6',
+    points: [
+      { name: 'Band 6 entry', salary: 39959, pension: 9.8 },
+      { name: 'Band 6 intermediate (2–5 yrs)', salary: 42170, pension: 9.8 },
+      { name: 'Band 6 top (5+ yrs)', salary: 48117, pension: 10.7 },
+    ],
+  },
+  {
+    band: 7,
+    label: 'Band 7',
+    points: [
+      { name: 'Band 7 entry', salary: 49387, pension: 10.7 },
+      { name: 'Band 7 intermediate (2–5 yrs)', salary: 51932, pension: 10.7 },
+      { name: 'Band 7 top (5+ yrs)', salary: 56515, pension: 11.7 },
+    ],
+  },
+  {
+    band: '8a',
+    label: 'Band 8a',
+    points: [
+      { name: 'Band 8a entry', salary: 57528, pension: 11.7 },
+      { name: 'Band 8a intermediate (2–5 yrs)', salary: 60417, pension: 11.7 },
+      { name: 'Band 8a top (5+ yrs)', salary: 64750, pension: 12.5 },
+    ],
+  },
+  {
+    band: '8b',
+    label: 'Band 8b',
+    points: [
+      { name: 'Band 8b entry', salary: 66582, pension: 12.5 },
+      { name: 'Band 8b intermediate (2–5 yrs)', salary: 70896, pension: 12.5 },
+      { name: 'Band 8b top (5+ yrs)', salary: 77368, pension: 12.5 },
+    ],
+  },
+  {
+    band: '8c',
+    label: 'Band 8c',
+    points: [
+      { name: 'Band 8c entry', salary: 79504, pension: 12.5 },
+      { name: 'Band 8c intermediate (2–5 yrs)', salary: 84346, pension: 12.5 },
+      { name: 'Band 8c top (5+ yrs)', salary: 91609, pension: 12.5 },
+    ],
+  },
+  {
+    band: '8d',
+    label: 'Band 8d',
+    points: [
+      { name: 'Band 8d entry', salary: 94356, pension: 12.5 },
+      { name: 'Band 8d intermediate (2–5 yrs)', salary: 100140, pension: 12.5 },
+      { name: 'Band 8d top (5+ yrs)', salary: 108814, pension: 12.5 },
+    ],
+  },
+  {
+    band: 9,
+    label: 'Band 9',
+    points: [
+      { name: 'Band 9 entry', salary: 112782, pension: 12.5 },
+      { name: 'Band 9 intermediate (2–5 yrs)', salary: 119583, pension: 12.5 },
+      { name: 'Band 9 top (5+ yrs)', salary: 129783, pension: 12.5 },
+    ],
+  },
+];
+
+const LONDON_OPTIONS = [
+  { id: 'none', label: 'Rest of England / Wales / NI', pct: 0 },
+  { id: 'fringe', label: 'Fringe (5% supplement)', pct: 5 },
+  { id: 'outer', label: 'Outer London (15%)', pct: 15 },
+  { id: 'inner', label: 'Inner London (20%)', pct: 20 },
+];
+
+// Flatten for the rendered table (one row per pay point).
+const allPoints = NHS_BANDS.flatMap((b) => b.points.map((p) => ({ ...p, bandLabel: b.label })));
+
+const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
+const month = (n: number) => n / 12;
+---
+
+<Layout
+  title="NHS Salary Calculator 2026/27 | wagecheck"
+  description="Calculate your NHS take-home pay for 2026/27. All 9 Agenda for Change bands with inner London, outer London and fringe weighting, NHS Pension contributions, student loans and 2026/27 HMRC rates."
+>
+  <CalculatorHero
+    category="NHS Salary Calculator"
+    titleHtml='NHS <span class="font-display italic text-emerald-600">Salary</span> Calculator 2026/27'
+    description="Work out your real take-home pay across all 9 Agenda for Change bands with the 3.3% pay award, NHS Pension contributions, high-cost area weighting and student loan deductions."
+    mobileDescription="Your real NHS take-home after tax, NI, NHS Pension and student loan."
+  />
+
+  <!-- INTERACTIVE CALCULATOR -->
+  <section class="calc-section mx-auto max-w-7xl px-4 py-8 md:py-12 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8" id="nhs-calc">
+      <div class="grid gap-6 lg:grid-cols-[1fr_auto]">
+        <div class="space-y-5">
+          <div>
+            <label for="nhs-band" class="mb-1.5 block text-sm font-semibold text-slate-700">Band and pay point</label>
+            <select id="nhs-band" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+              {NHS_BANDS.map((b) =>
+                b.points.map((p) => (
+                  <option value={`${b.band}:${p.salary}:${p.pension}`}>{p.name} — {gb(p.salary)}</option>
+                )),
+              )}
+            </select>
+          </div>
+
+          <div>
+            <label for="nhs-london" class="mb-1.5 block text-sm font-semibold text-slate-700">High-cost area weighting</label>
+            <select id="nhs-london" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+              {LONDON_OPTIONS.map((o) => (
+                <option value={o.id}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label for="nhs-hours" class="mb-1.5 block text-sm font-semibold text-slate-700">Hours per week</label>
+              <input id="nhs-hours" type="number" min="0" max="48" step="0.5" value="37.5" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" />
+              <p class="mt-1 text-xs text-slate-500">37.5 is full-time for Agenda for Change.</p>
+            </div>
+            <div>
+              <label for="nhs-loan" class="mb-1.5 block text-sm font-semibold text-slate-700">Student loan</label>
+              <select id="nhs-loan" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                <option value="none">None</option>
+                <option value="plan1">Plan 1</option>
+                <option value="plan2" selected>Plan 2</option>
+                <option value="plan4">Plan 4</option>
+                <option value="plan5">Plan 5</option>
+                <option value="postgraduate">Postgraduate</option>
+              </select>
+            </div>
+            <div>
+              <label for="nhs-region" class="mb-1.5 block text-sm font-semibold text-slate-700">Tax region</label>
+              <select id="nhs-region" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                <option value="rest-of-uk" selected>England / Wales / NI</option>
+                <option value="scotland">Scotland</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-lime-50 border border-emerald-100 p-6 lg:min-w-[18rem]">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Your take-home</p>
+          <p class="mt-2 text-4xl font-bold text-slate-900"><span id="nhs-month">£0</span><span class="text-base font-normal text-slate-500"> a month</span></p>
+          <p class="mt-1 text-sm text-slate-600"><span id="nhs-year">£0</span> a year</p>
+          <div class="mt-4 space-y-1.5 text-xs text-slate-600 border-t border-emerald-100 pt-3">
+            <div class="flex justify-between"><span>Gross salary</span><span id="nhs-gross" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>Income tax</span><span id="nhs-tax" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>National Insurance</span><span id="nhs-ni" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>NHS Pension</span><span id="nhs-pension" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>Student loan</span><span id="nhs-loan-amt" class="font-semibold text-slate-900">£0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAY SCALE TABLE -->
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-gradient-to-br from-emerald-50 via-white to-lime-50 p-6 sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">NHS Agenda for Change pay scales 2026/27 (England)</h2>
+      <p class="mt-2 text-sm text-slate-600">3.3% consolidated rise from 1 April 2026, accepted in full from the NHS Pay Review Body's 39th Report. Effective hours: 37.5 per week. Figures shown are for rest of England / Wales / NI before any high-cost area supplement.</p>
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-100 bg-white">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left">Band</th>
+              <th scope="col" class="px-4 py-3 text-left">Pay point</th>
+              <th scope="col" class="px-4 py-3 text-right">Gross salary</th>
+              <th scope="col" class="px-4 py-3 text-right">NHS Pension</th>
+              <th scope="col" class="px-4 py-3 text-right">Take-home / month</th>
+              <th scope="col" class="px-4 py-3 text-right">Take-home / year</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {allPoints.map((p) => {
+              const gross = p.salary;
+              const pensionYr = gross * (p.pension / 100);
+              const taxable = gross - pensionYr;
+              // Quick take-home: 12,570 PA + 20% to 50,270 + 40% to 125,140 + 45% above.
+              const bandsArr = [
+                [12570, 0],
+                [50270 - 12570, 0.20],
+                [125140 - 50270, 0.40],
+                [Infinity, 0.45],
+              ];
+              let remaining = taxable;
+              let tax = 0;
+              for (const [cap, rate] of bandsArr as [number, number][]) {
+                if (remaining <= 0) break;
+                const slice = Math.min(remaining, cap);
+                tax += slice * rate;
+                remaining -= slice;
+              }
+              // NI 2026/27: 8% from 12,570 to 50,270, 2% above.
+              const niSlice1 = Math.max(0, Math.min(taxable, 50270) - 12570);
+              const niSlice2 = Math.max(0, taxable - 50270);
+              const ni = niSlice1 * 0.08 + niSlice2 * 0.02;
+              const takeHomeYr = gross - tax - ni - pensionYr;
+              return (
+                <tr>
+                  <td class="px-4 py-3 font-semibold text-slate-900">{p.bandLabel}</td>
+                  <td class="px-4 py-3 text-slate-700">{p.name.replace(`${p.bandLabel} `, '')}</td>
+                  <td class="px-4 py-3 text-right font-mono text-slate-900">{gb(gross)}</td>
+                  <td class="px-4 py-3 text-right text-slate-600">{p.pension}% · {gb(pensionYr)}</td>
+                  <td class="px-4 py-3 text-right font-semibold text-emerald-700">{gb(takeHomeYr / 12)}</td>
+                  <td class="px-4 py-3 text-right font-semibold text-slate-900">{gb(takeHomeYr)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-slate-500">Take-home assumes standard 1257L tax code, 8% NI in 2026/27, NHS Pension at the published contribution rate, no student loan. Add Inner London (20%), Outer London (15%) or Fringe (5%) supplement on top of the basic pay shown.</p>
+    </div>
+  </section>
+
+  <!-- CONTENT SECTIONS -->
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="grid gap-12 lg:grid-cols-2">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">How the NHS Pension Scheme works in 2026/27</h2>
+        <p class="text-base leading-7 text-slate-600">
+          Most NHS staff in England and Wales are automatically enrolled in the NHS Pension Scheme. The 2015 Section is the main scheme for new entrants; existing members stay in the 1995 or 2008 Sections with their protected benefits. Your contribution rate is tiered on your pensionable pay — between 5.2% and 12.5% — and is deducted before tax via "relief at source", so every pound you contribute lowers your take-home by less than the headline rate.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          The employee contribution rates for 2026/27 are unchanged from 2025/26: 5.2% up to £13,231, 6.5% to £17,631, 8.3% to £25,000, 9.8% to £34,367, 10.7% to £47,481, 11.7% to £71,889, and 12.5% above. This calculator uses the rate that matches your basic pay (excluding London weighting and unsocial-hours enhancements, which are pensionable at a different rate).
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">High-cost area supplements</h2>
+        <p class="text-base leading-7 text-slate-600">
+          NHS staff working in or near London get an extra payment on top of their banded salary. Inner London adds 20% of basic pay (subject to a £5,794 minimum and £8,746 maximum), Outer London adds 15% (£4,870–£6,137), and the Fringe zone adds 5% (£1,346–£2,270). The supplement is pensionable and counts towards overtime, unsocial-hours payments and your tax/NI deductions.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          Whether your workplace counts as inner, outer or fringe depends on its postcode — your employer will tell you which applies. If you move trusts, your supplement can change. This calculator lets you switch the weighting to see the effect on your monthly take-home.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">What's not in the take-home figure</h2>
+        <p class="text-base leading-7 text-slate-600">
+          The figures shown don't include unsocial-hours enhancements, on-call allowance, overtime, shift premiums or bonus payments. NHS staff often earn 5–20% above their basic pay once these are counted. The high-cost area supplements and any recruitment-and-retention premia are on top of the banded rate too.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          Doctors and dentists in training, consultants, and very senior managers have separate pay scales and pension arrangements. They're not on Agenda for Change bands. If you need one of those, see our main <a href="/salary-calculator/" class="font-semibold text-emerald-600 hover:text-emerald-700">salary calculator</a> and enter your basic pay directly.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">Scotland, Wales and Northern Ireland</h2>
+        <p class="text-base leading-7 text-slate-600">
+          NHS Scotland, NHS Wales and Health and Social Care (HSC) Northern Ireland each negotiate their own pay awards on top of the same Agenda for Change structure. Scotland gave 3.75% from 1 April 2026, Wales matched England with 3.3%, and Northern Ireland staff remain on 2025/26 rates pending a 2026/27 award.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          The bands are the same; the pay points are slightly different. The table above is for England. For the full Scotland and Wales tables, see <a href="https://www.nhsemployers.org/articles/pay-scales-202627" class="font-semibold text-emerald-600 hover:text-emerald-700">NHS Employers – Pay scales for 2026/27</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-6">NHS salary FAQs</h2>
+    <div class="max-w-3xl space-y-2">
+      <Accordion title="How much does a newly qualified nurse earn in 2026/27?">
+        <p>
+          A newly qualified nurse starts on Band 5 entry at £32,073 a year (England, rest-of-England rate, 37.5 hours a week). With Plan 2 student loan and the standard NHS Pension contribution of 8.3%, take-home is around £2,040 a month before any unsocial-hours enhancements or London weighting.
+        </p>
+      </Accordion>
+      <Accordion title="What are the NHS Pension contribution rates for 2026/27?">
+        <p>
+          Member contribution rates run in six tiers from 5.2% to 12.5%, based on your actual annual pensionable pay. The thresholds for 2026/27 are £13,231, £17,631, £25,000, £34,367, £47,481 and £71,889. A Band 5 nurse pays 8.3%, a Band 7 pays 11.7%, and Band 8d and above pays 12.5%. The rate applies to basic pay only — London weighting and enhancements are pensioned at a separate rate.
+        </p>
+      </Accordion>
+      <Accordion title="How does Inner London weighting change my take-home?">
+        <p>
+          Inner London adds 20% of your basic salary, between £5,794 and £8,746 a year. On Band 5 entry (£32,073), that's an extra £6,414.60 to your gross pay — and because it's pensionable and subject to tax/NI, your take-home rises by roughly £400–£420 a month depending on your pension tier and student loan.
+        </p>
+      </Accordion>
+      <Accordion title="Is the 3.3% NHS pay rise in my payslip yet?">
+        <p>
+          For NHS England and Wales staff, yes. The 3.3% consolidated uplift was accepted in full from the NHS Pay Review Body's 39th Report on 12 February 2026 and was paid in April 2026 salaries, so no backpay was needed. NHS Scotland staff got 3.75% from the same date; Northern Ireland staff remain on 2025/26 rates until a 2026/27 award is approved.
+        </p>
+      </Accordion>
+      <Accordion title="Do part-time NHS staff get the same pension and weighting?">
+        <p>
+          Your salary, London weighting and unsocial-hours payments are pro-rated by hours. The NHS Pension Scheme accepts part-time contributions on a pro-rata basis, and your pension builds up at the same rate as a full-time colleague's. Tax and NI work the same way for any earner above the personal allowance threshold.
+        </p>
+      </Accordion>
+    </div>
+  </section>
+
+  <AffiliateSection
+    title="Make the most of your NHS take-home"
+    description="Once you know what you take home, the next question is where to put it. These are options a lot of NHS staff look at."
+    cards={[
+      { icon: "🏦", title: "Compare ISAs", description: "Stocks & shares ISAs to invest your surplus take-home tax-efficiently.", href: "/go/moneysupermarket-isas" },
+      { icon: "💷", title: "Switch bank account", description: "Earn switching bonus and better overdraft terms.", href: "/go/moneysupermarket-current-accounts" },
+      { icon: "🛡️", title: "Income protection", description: "Protect your NHS salary if you can't work due to illness.", href: "/go/moneysupermarket-income-protection" },
+    ]}
+  />
+
+  <script is:inline>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const band = $('nhs-band');
+      const london = $('nhs-london');
+      const hours = $('nhs-hours');
+      const loan = $('nhs-loan');
+      const region = $('nhs-region');
+      const month = $('nhs-month');
+      const year = $('nhs-year');
+      const grossEl = $('nhs-gross');
+      const taxEl = $('nhs-tax');
+      const niEl = $('nhs-ni');
+      const pensionEl = $('nhs-pension');
+      const loanAmt = $('nhs-loan-amt');
+
+      const PENSION_RATES = [
+        [13231, 5.2], [17631, 6.5], [25000, 8.3], [34367, 9.8], [47481, 10.7], [71889, 11.7], [Infinity, 12.5],
+      ];
+      function pensionPct(payable) {
+        for (const [cap, pct] of PENSION_RATES) if (payable <= cap) return pct;
+        return 12.5;
+      }
+
+      async function recalc() {
+        const [, salaryStr, pensionStr] = band.value.split(':');
+        let salary = Number(salaryStr);
+        const pensionRate = Number(pensionStr);
+        const weightingPct = ({ none: 0, fringe: 5, outer: 15, inner: 20 })[london.value] ?? 0;
+        const weeklyHours = Math.max(0, Number(hours.value) || 0);
+        const fullTimeHours = 37.5;
+        const proportion = fullTimeHours ? weeklyHours / fullTimeHours : 1;
+        salary = salary * proportion + (weightingPct / 100) * salary * proportion;
+
+        try {
+          const r = await fetch('/api/tax', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              grossAnnualSalary: salary,
+              pensionContributionPercent: pensionRate,
+              studentLoanPlan: loan.value,
+              region: region.value,
+            }),
+          });
+          const data = await r.json();
+          if (data.success) {
+            month.textContent = '£' + Math.round(data.data.monthlyTakeHome).toLocaleString('en-GB');
+            year.textContent = '£' + Math.round(data.data.annualTakeHome).toLocaleString('en-GB');
+            grossEl.textContent = '£' + Math.round(data.data.gross).toLocaleString('en-GB');
+            taxEl.textContent = '£' + Math.round(data.data.incomeTax).toLocaleString('en-GB');
+            niEl.textContent = '£' + Math.round(data.data.nationalInsurance).toLocaleString('en-GB');
+            const pensionYr = data.data.gross * (pensionRate / 100);
+            pensionEl.textContent = '£' + Math.round(pensionYr).toLocaleString('en-GB') + ` (${pensionRate}%)`;
+            loanAmt.textContent = '£' + Math.round(data.data.studentLoan ?? 0).toLocaleString('en-GB');
+          }
+        } catch (e) {
+          month.textContent = '—';
+        }
+      }
+
+      [band, london, hours, loan, region].forEach((el) => el.addEventListener('change', recalc));
+      hours.addEventListener('input', recalc);
+      recalc();
+    })();
+  </script>
+</Layout>

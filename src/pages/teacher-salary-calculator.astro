@@ -1,0 +1,370 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CalculatorHero from '../components/CalculatorHero.astro';
+import Accordion from '../components/Accordion.astro';
+import AffiliateSection from '../components/AffiliateSection.astro';
+
+// 2026/27 Teachers' pay scales (England, from 1 September 2026).
+// Source: NEU Pay scales – England 2026/27, STPCD 2026 (gov.uk), and
+// tonyknows.co.uk Teacher Salary UK 2026/27. 3.5% rise accepted from STRB 36th Report.
+const REGIONS = [
+  { id: 'rest', label: 'Rest of England' },
+  { id: 'fringe', label: 'London Fringe' },
+  { id: 'outer', label: 'Outer London' },
+  { id: 'inner', label: 'Inner London' },
+];
+
+// Main Pay Range + Upper Pay Range + Leading Practitioner + a Leadership sample.
+const RANGES = [
+  {
+    label: 'Main Pay Range (M1 – M6)',
+    points: [
+      { id: 'M1', label: 'M1 (starting salary)', salary: { rest: 34069, fringe: 35602, outer: 39196, inner: 41729 } },
+      { id: 'M2', label: 'M2', salary: { rest: 36042, fringe: 37647, outer: 41246, inner: 43713 } },
+      { id: 'M3', label: 'M3', salary: { rest: 38400, fringe: 39979, outer: 43403, inner: 45787 } },
+      { id: 'M4', label: 'M4', salary: { rest: 40941, fringe: 42513, outer: 45673, inner: 47961 } },
+      { id: 'M5', label: 'M5', salary: { rest: 43529, fringe: 45070, outer: 48438, inner: 50666 } },
+      { id: 'M6', label: 'M6 (top of main range)', salary: { rest: 46940, fringe: 48479, outer: 52241, inner: 54131 } },
+    ],
+  },
+  {
+    label: 'Upper Pay Range (U1 – U3)',
+    points: [
+      { id: 'U1', label: 'U1 (post-threshold)', salary: { rest: 49134, fringe: 50625, outer: 54047, inner: 59650 } },
+      { id: 'U2', label: 'U2', salary: { rest: 50956, fringe: 52442, outer: 56047, inner: 62581 } },
+      { id: 'U3', label: 'U3 (top of upper range)', salary: { rest: 52835, fringe: 54328, outer: 58120, inner: 64684 } },
+    ],
+  },
+  {
+    label: 'Leading Practitioner',
+    points: [
+      { id: 'LPmin', label: 'Leading Practitioner (minimum)', salary: { rest: 53847, fringe: 55332, outer: 58120, inner: 64024 } },
+      { id: 'LPmax', label: 'Leading Practitioner (maximum)', salary: { rest: 81861, fringe: 83347, outer: 86136, inner: 92043 } },
+    ],
+  },
+  {
+    label: 'Leadership Group (L1 – L18)',
+    points: [
+      { id: 'L1', label: 'L1 (assistant head, smaller schools)', salary: { rest: 53586, fringe: 55060, outer: 57837, inner: 63709 } },
+      { id: 'L6', label: 'L6 (headteacher, smaller schools)', salary: { rest: 64871, fringe: 66349, outer: 68968, inner: 75367 } },
+      { id: 'L18', label: 'L18 (large secondary head)', salary: { rest: 100367, fringe: 102030, outer: 104443, inner: 110522 } },
+      { id: 'L33', label: 'L33 (very large secondary head)', salary: { rest: 131056, fringe: 132673, outer: 135187, inner: 141377 } },
+      { id: 'L43', label: 'L43 (top of leadership range)', salary: { rest: 148829, fringe: 150301, outer: 153042, inner: 158863 } },
+    ],
+  },
+];
+
+const allPoints = RANGES.flatMap((r) => r.points.map((p) => ({ ...p, rangeLabel: r.label })));
+const gb = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
+
+// TPS contribution rates for 2026/27 — member rates based on actual annual salary.
+// Source: Teachers' Pension Scheme contribution rates from DfE.
+// Member contribution: 7.4% on the whole salary (the standard TPS rate).
+// We expose this as the default but allow override.
+const TPS_DEFAULT_PCT = 7.4;
+
+function takeHomeYrFromGross(gross: number, pensionPct: number) {
+  const pensionYr = gross * (pensionPct / 100);
+  const taxable = gross - pensionYr;
+  const bands = [
+    [12570, 0],
+    [50270 - 12570, 0.20],
+    [125140 - 50270, 0.40],
+    [Infinity, 0.45],
+  ];
+  let remaining = taxable;
+  let tax = 0;
+  for (const [cap, rate] of bands as [number, number][]) {
+    if (remaining <= 0) break;
+    const slice = Math.min(remaining, cap);
+    tax += slice * rate;
+    remaining -= slice;
+  }
+  const niSlice1 = Math.max(0, Math.min(taxable, 50270) - 12570);
+  const niSlice2 = Math.max(0, taxable - 50270);
+  const ni = niSlice1 * 0.08 + niSlice2 * 0.02;
+  return gross - tax - ni - pensionYr;
+}
+---
+
+<Layout
+  title="Teachers' Salary Calculator 2026/27 | wagecheck"
+  description="Calculate your teacher take-home pay for 2026/27. M1 to M6 main range, U1 to U3 upper range, leadership group pay, London weighting, Teachers' Pension Scheme deductions and 2026/27 HMRC rates."
+>
+  <CalculatorHero
+    category="Teachers' Salary Calculator"
+    titleHtml='Teachers&rsquo; <span class="font-display italic text-emerald-600">Salary</span> Calculator 2026/27'
+    description="Work out your real take-home pay on the main pay range (M1–M6), upper pay range (U1–U3) or leadership group — with Inner London, Outer London and Fringe weighting, TPS deductions and student loans."
+    mobileDescription="Your real teacher take-home after tax, NI, TPS pension and student loan."
+  />
+
+  <!-- INTERACTIVE CALCULATOR -->
+  <section class="calc-section mx-auto max-w-7xl px-4 py-8 md:py-12 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8" id="tcr-calc">
+      <div class="grid gap-6 lg:grid-cols-[1fr_auto]">
+        <div class="space-y-5">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="tcr-region" class="mb-1.5 block text-sm font-semibold text-slate-700">Pay area</label>
+              <select id="tcr-region" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                {REGIONS.map((r) => (
+                  <option value={r.id}>{r.label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label for="tcr-point" class="mb-1.5 block text-sm font-semibold text-slate-700">Pay spine point</label>
+              <select id="tcr-point" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                {RANGES.map((r) => (
+                  <optgroup label={r.label}>
+                    {r.points.map((p) => (
+                      <option value={p.id}>{(p.label + ' — ' + gb(p.salary.rest)).replace(' — £', ' — £')}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label for="tcr-loan" class="mb-1.5 block text-sm font-semibold text-slate-700">Student loan</label>
+              <select id="tcr-loan" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                <option value="none">None</option>
+                <option value="plan1">Plan 1</option>
+                <option value="plan2" selected>Plan 2</option>
+                <option value="plan4">Plan 4</option>
+                <option value="plan5">Plan 5</option>
+                <option value="postgraduate">Postgraduate</option>
+              </select>
+            </div>
+            <div>
+              <label for="tcr-region-tax" class="mb-1.5 block text-sm font-semibold text-slate-700">Tax region</label>
+              <select id="tcr-region-tax" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
+                <option value="rest-of-uk" selected>England / Wales / NI</option>
+                <option value="scotland">Scotland</option>
+              </select>
+            </div>
+            <div>
+              <label for="tcr-tps" class="mb-1.5 block text-sm font-semibold text-slate-700">TPS pension %</label>
+              <input id="tcr-tps" type="number" min="0" max="20" step="0.1" value={TPS_DEFAULT_PCT} class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-lime-50 border border-emerald-100 p-6 lg:min-w-[18rem]">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Your take-home</p>
+          <p class="mt-2 text-4xl font-bold text-slate-900"><span id="tcr-month">£0</span><span class="text-base font-normal text-slate-500"> a month</span></p>
+          <p class="mt-1 text-sm text-slate-600"><span id="tcr-year">£0</span> a year</p>
+          <div class="mt-4 space-y-1.5 text-xs text-slate-600 border-t border-emerald-100 pt-3">
+            <div class="flex justify-between"><span>Gross salary</span><span id="tcr-gross" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>Income tax</span><span id="tcr-tax" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>National Insurance</span><span id="tcr-ni" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>TPS pension</span><span id="tcr-pension" class="font-semibold text-slate-900">£0</span></div>
+            <div class="flex justify-between"><span>Student loan</span><span id="tcr-loan-amt" class="font-semibold text-slate-900">£0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAY SCALE TABLE -->
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-slate-100 bg-gradient-to-br from-emerald-50 via-white to-lime-50 p-6 sm:p-8">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Teachers' pay scales 2026/27 (England, from 1 September 2026)</h2>
+      <p class="mt-2 text-sm text-slate-600">3.5% rise from the STRB's 36th Report, accepted by the Government. All four England pay areas shown. Wales follows its own scale from C1–C8; Scotland runs on SNCT points 1–5; Northern Ireland still sits on the 2025/26 spine.</p>
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-100 bg-white">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left">Point</th>
+              <th scope="col" class="px-4 py-3 text-left">Range</th>
+              <th scope="col" class="px-4 py-3 text-right">Rest of England</th>
+              <th scope="col" class="px-4 py-3 text-right">Fringe</th>
+              <th scope="col" class="px-4 py-3 text-right">Outer London</th>
+              <th scope="col" class="px-4 py-3 text-right">Inner London</th>
+              <th scope="col" class="px-4 py-3 text-right">Take-home / month</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {allPoints.map((p) => {
+              const salaryRest = p.salary.rest;
+              const th = takeHomeYrFromGross(salaryRest, TPS_DEFAULT_PCT);
+              return (
+                <tr>
+                  <td class="px-4 py-3 font-semibold text-slate-900">{p.id}</td>
+                  <td class="px-4 py-3 text-slate-700">{p.label.replace(p.id, '').replace('()', '').trim() || p.label}</td>
+                  <td class="px-4 py-3 text-right font-mono text-slate-900">{gb(p.salary.rest)}</td>
+                  <td class="px-4 py-3 text-right font-mono text-slate-600">{gb(p.salary.fringe)}</td>
+                  <td class="px-4 py-3 text-right font-mono text-slate-600">{gb(p.salary.outer)}</td>
+                  <td class="px-4 py-3 text-right font-mono text-slate-600">{gb(p.salary.inner)}</td>
+                  <td class="px-4 py-3 text-right font-semibold text-emerald-700">{gb(th / 12)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-slate-500">Take-home assumes full-time hours, standard 1257L tax code, 8% NI in 2026/27, TPS at 7.4% and no student loan. Actual pension contribution depends on the rate you're placed on by your salary band.</p>
+    </div>
+  </section>
+
+  <!-- CONTENT SECTIONS -->
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="grid gap-12 lg:grid-cols-2">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">Main, upper and leadership pay ranges</h2>
+        <p class="text-base leading-7 text-slate-600">
+          Qualified classroom teachers in England start on the Main Pay Range at M1 and usually progress one point each September based on performance management, reaching M6 after about five years. Teachers who successfully cross the threshold assessment move to the Upper Pay Range at U1 and progress to U3 over another two to three years.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          Headteachers, deputy heads and assistant heads sit on the Leadership Pay Range, which runs from L1 to L43 across England. The minimum is set nationally; the maximum depends on school group size, with each school's headteacher group determining the pay band the head is placed on. The leading practitioner pay range is separate and used for teachers who lead beyond their own classroom.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">London and Fringe weighting</h2>
+        <p class="text-base leading-7 text-slate-600">
+          Inner London, Outer London and London Fringe teachers get higher basic pay than the rest of England. The four pay areas are: Inner London (the 18 inner boroughs plus the City of London), Outer London (the remaining 11 boroughs plus parts of Surrey, Kent, Essex and Hertfordshire), London Fringe (just outside Outer London) and Rest of England. Your school tells you which applies.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          The M1 starting salary for 2026/27 is £34,069 outside London, £35,602 on the fringe, £39,196 in Outer London and £41,729 in Inner London. By M6 the gap widens: Rest of England pays £46,940, Inner London pays £54,131.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">Teachers' Pension Scheme (TPS)</h2>
+        <p class="text-base leading-7 text-slate-600">
+          Most teachers in England and Wales are members of the Teachers' Pension Scheme, a defined-benefit scheme administered by Capita on behalf of the Department for Education. The Career Average Revalued Earnings (CARE) scheme from 1 April 2015 is the main section; older members retain protected benefits under the 2007 or 1995 final-salary sections.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          Member contribution rates for 2026/27 are tiered by annual salary: 7.4% on the whole salary is the standard rate. The employer contributes 23.68% on top. Like NHS Pension contributions, TPS contributions are taken before tax via "relief at source", so the actual reduction in take-home is less than the headline rate.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-4">Wales, Scotland and Northern Ireland</h2>
+        <p class="text-base leading-7 text-slate-600">
+          Wales published its own teacher pay scales for 2026/27 on 14 October 2026, with a 3.5% rise applied. The Welsh Main Pay Range runs from C1 to C6 (similar to England's M2–M6), and the Upper Pay Range from C7 to C9. The Welsh starting salary matches roughly what England calls M2.
+        </p>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          Scotland runs on the SNCT main grade, with pay points 1 to 5 from 1 August 2026 (£43,383 to £54,453). Northern Ireland remains on its 2025/26 spine pending a 2026/27 award. Academies in England set their own pay but most follow the national STPCD figures within a small margin.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-6">Teachers' salary FAQs</h2>
+    <div class="max-w-3xl space-y-2">
+      <Accordion title="How much does a starting teacher (M1) earn in 2026/27?">
+        <p>
+          An M1 teacher in 2026/27 earns £34,069 outside London, £35,602 on the fringe, £39,196 in Outer London and £41,729 in Inner London. With Plan 2 student loan and the standard TPS contribution of 7.4%, take-home is around £2,170 a month outside London before any TLR or other allowance.
+        </p>
+      </Accordion>
+      <Accordion title="How long does it take to reach M6?">
+        <p>
+          Most teachers progress one Main Pay Range point each September based on performance management, so it takes about five years from M1 to M6 if performance is consistently strong. Schools can decide to skip a point or two in cases of exceptional performance. After M6, the next step is the Upper Pay Range threshold assessment, which is usually applied for from around M4–M6.
+        </p>
+      </Accordion>
+      <Accordion title="What is the Teachers' Pension contribution rate?">
+        <p>
+          For 2026/27, the member contribution rate is tiered by annual salary: 7.4% across most of the main and upper pay range, with a higher rate kicking in at higher salary bands. The employer contributes 23.68% on top. This calculator defaults to 7.4%; change the TPS pension field if your rate is different.
+        </p>
+      </Accordion>
+      <Accordion title="Do academies follow the same pay scales?">
+        <p>
+          Most academies set their own pay, but in practice they follow the STPCD figures within a small margin (within ±5% of the published pay point is common). Some specialist academies, free schools and independent schools may pay more. The M1–M6 figures on this page are the maintained-sector baseline; check your contract or your school's pay policy for the exact figure.
+        </p>
+      </Accordion>
+      <Accordion title="How is the headteacher's salary set?">
+        <p>
+          The school's headteacher group is determined by pupil numbers and other factors, and each group has a pay band within the wider leadership range. A small primary school (group 1) head earns between about £60,619 and £80,652 outside London; a very large secondary head (group 8+) can earn up to £148,829. Deputy and assistant heads are paid within the leadership range below the head's salary.
+        </p>
+      </Accordion>
+    </div>
+  </section>
+
+  <AffiliateSection
+    title="Make the most of your teaching take-home"
+    description="Once you know what you take home, the next question is where to put it. These are options a lot of teachers look at."
+    cards={[
+      { icon: "🏦", title: "Compare ISAs", description: "Stocks & shares ISAs to invest your surplus take-home tax-efficiently.", href: "/go/moneysupermarket-isas" },
+      { icon: "💷", title: "Switch bank account", description: "Earn switching bonus and better overdraft terms.", href: "/go/moneysupermarket-current-accounts" },
+      { icon: "🛡️", title: "Income protection", description: "Protect your teaching salary if you can't work due to illness.", href: "/go/moneysupermarket-income-protection" },
+    ]}
+  />
+
+  <script is:inline>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const region = $('tcr-region');
+      const point = $('tcr-point');
+      const loan = $('tcr-loan');
+      const regionTax = $('tcr-region-tax');
+      const tps = $('tcr-tps');
+      const month = $('tcr-month');
+      const year = $('tcr-year');
+      const grossEl = $('tcr-gross');
+      const taxEl = $('tcr-tax');
+      const niEl = $('tcr-ni');
+      const pensionEl = $('tcr-pension');
+      const loanAmt = $('tcr-loan-amt');
+
+      // Mirror of the frontmatter table — single source of truth for client-side lookups.
+      const POINTS = {
+        M1:  { rest: 34069, fringe: 35602, outer: 39196, inner: 41729 },
+        M2:  { rest: 36042, fringe: 37647, outer: 41246, inner: 43713 },
+        M3:  { rest: 38400, fringe: 39979, outer: 43403, inner: 45787 },
+        M4:  { rest: 40941, fringe: 42513, outer: 45673, inner: 47961 },
+        M5:  { rest: 43529, fringe: 45070, outer: 48438, inner: 50666 },
+        M6:  { rest: 46940, fringe: 48479, outer: 52241, inner: 54131 },
+        U1:  { rest: 49134, fringe: 50625, outer: 54047, inner: 59650 },
+        U2:  { rest: 50956, fringe: 52442, outer: 56047, inner: 62581 },
+        U3:  { rest: 52835, fringe: 54328, outer: 58120, inner: 64684 },
+        LPmin: { rest: 53847, fringe: 55332, outer: 58120, inner: 64024 },
+        LPmax: { rest: 81861, fringe: 83347, outer: 86136, inner: 92043 },
+        L1:  { rest: 53586, fringe: 55060, outer: 57837, inner: 63709 },
+        L6:  { rest: 64871, fringe: 66349, outer: 68968, inner: 75367 },
+        L18: { rest: 100367, fringe: 102030, outer: 104443, inner: 110522 },
+        L33: { rest: 131056, fringe: 132673, outer: 135187, inner: 141377 },
+        L43: { rest: 148829, fringe: 150301, outer: 153042, inner: 158863 },
+      };
+
+      async function recalc() {
+        const salary = POINTS[point.value]?.[region.value] ?? POINTS.M1.rest;
+        const pensionRate = Math.max(0, Math.min(20, Number(tps.value) || 0));
+        try {
+          const r = await fetch('/api/tax', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              grossAnnualSalary: salary,
+              pensionContributionPercent: pensionRate,
+              studentLoanPlan: loan.value,
+              region: regionTax.value,
+            }),
+          });
+          const data = await r.json();
+          if (data.success) {
+            month.textContent = '£' + Math.round(data.data.monthlyTakeHome).toLocaleString('en-GB');
+            year.textContent = '£' + Math.round(data.data.annualTakeHome).toLocaleString('en-GB');
+            grossEl.textContent = '£' + Math.round(data.data.gross).toLocaleString('en-GB');
+            taxEl.textContent = '£' + Math.round(data.data.incomeTax).toLocaleString('en-GB');
+            niEl.textContent = '£' + Math.round(data.data.nationalInsurance).toLocaleString('en-GB');
+            const pensionYr = data.data.gross * (pensionRate / 100);
+            pensionEl.textContent = '£' + Math.round(pensionYr).toLocaleString('en-GB') + ` (${pensionRate}%)`;
+            loanAmt.textContent = '£' + Math.round(data.data.studentLoan ?? 0).toLocaleString('en-GB');
+          }
+        } catch (e) {
+          month.textContent = '—';
+        }
+      }
+
+      [region, point, loan, regionTax, tps].forEach((el) => el.addEventListener('change', recalc));
+      tps.addEventListener('input', recalc);
+      recalc();
+    })();
+  </script>
+</Layout>
